@@ -23,6 +23,7 @@ Pour partager avec des collègues : leur envoyer l'adresse GitHub Pages, ils l'i
 - « Salle ? » : danse sans salle précisée ; appuyer sur la case et écrire « Danse gym », « Danse EPS » ou « Danse poly ».
 - Appuyer sur une case pour la corriger ; **Valeur d’origine** rétablit l’emploi du temps initial.
 - **PDF / Imprimer** : exporte le tableau en pleine page (paysage) via la fenêtre d'impression → « Enregistrer au format PDF ».
+- **Synchroniser le PDF** (onglet PDF) : lance la synchro et indique l’état du PDF (envoyé vers le Drive, récupéré, pas encore sur le Drive…).
 - **Emploi du temps (PDF)** : importer le PDF de l'emploi du temps actuel. Il est synchronisé avec les autres appareils par le script Google (si la synchro est configurée) : l’importer une seule fois suffit. Le document s’affiche en pleine page ; toucher le document l’agrandit ou le réduit. « Ouvrir » l’ouvre dans le lecteur PDF de l’appareil.
 
 ## Synchronisation entre appareils (facultative, via Google Apps Script)

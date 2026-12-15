@@ -147,6 +147,7 @@ table.plan td.info{background:#fff}
       <div class="bar" style="padding:0"><h2 id="pdfName">Aucun fichier</h2>
         <button class="btn" id="pdfImp">Importer un PDF</button>
         <button class="btn sec" id="pdfUse" title="Relit ce PDF pour refaire le tableau des installations">Mettre à jour le tableau</button>
+        <button class="btn sec" id="pdfSync" title="Envoie ou récupère le PDF via le script Google">Synchroniser le PDF</button>
         <button class="btn sec" id="pdfOpen">Ouvrir</button>
         <button class="btn dng" id="pdfDel">Retirer</button></div>
       <input type="file" id="pdfFile" accept="application/pdf" hidden>
@@ -496,6 +497,7 @@ async function applyPdf(blob,name){
 $("pdfFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
   const T=now();try{await idbOp("readwrite",s=>s.put({name:f.name,blob:f,ts:T},"edt"));D.texts.edtpdf={name:f.name,ts:T};save();}catch(x){toast("Échec de l'import");}
   e.target.value="";await renderPdf();await applyPdf(f,f.name);};
+$("pdfSync").onclick=async()=>{await sync(true);await renderPdf();toast(S.url?(pdfInfo||"Synchro faite"):"Configurez la synchro dans Réglages");$("pdfHelp").textContent=(pdfInfo?pdfInfo+" ":"")+$("pdfHelp").textContent;};
 $("pdfUse").onclick=async()=>{let f=null;try{f=await idbOp("readonly",s=>s.get("edt"));}catch(e){}if(f&&f.blob)applyPdf(f.blob,f.name);};
 $("pdfOpen").onclick=()=>{if(pdfUrl)window.open(pdfUrl,"_blank");};
 $("pdfDel").onclick=async()=>{if(confirm("Retirer le PDF de cet appareil ?")){await idbOp("readwrite",s=>s.delete("edt"));D.texts.edtpdf={name:"",del:true,ts:now()};save();renderPdf();}};
@@ -637,22 +639,24 @@ async function callScript(obj){
   if(!j||!j.ok)throw new Error((j&&j.err)||"Réponse invalide du script");
   return j;
 }
+let pdfInfo="";
 async function syncPdf(){
   let loc=null;try{loc=await idbOp("readonly",s=>s.get("edt"));}catch(e){}
   let meta=D.texts.edtpdf;
   if(!meta&&loc){meta=D.texts.edtpdf={name:loc.name,ts:loc.ts};localStorage.setItem(LS,JSON.stringify(D));} // PDF importé avant la synchro
-  if(!meta)return;
+  if(!meta){pdfInfo="Aucun PDF n'a encore été importé sur un appareil.";return;}
   const visible=()=>$("v-pdf").style.display!=="none";
   if(meta.del){ // retiré sur un autre appareil
     if(loc&&loc.ts<meta.ts){await idbOp("readwrite",s=>s.delete("edt"));if(visible())renderPdf();}
-    return;
+    pdfInfo="PDF retiré.";return;
   }
-  if(loc&&loc.ts===meta.ts){ // à jour ici : envoyer au script si ce n'est pas déjà fait
-    if(localStorage.getItem("eps_pdfup")!==String(meta.ts)){
+  if(loc&&loc.ts===meta.ts){ // à jour ici : envoyer au script si ce n'est pas déjà fait (clé eps_pdfup2 : les envois ratés de l'ancienne version sont refaits)
+    if(localStorage.getItem("eps_pdfup2")!==String(meta.ts)){
       const up=await callScript({op:"putpdf",name:loc.name,ts:loc.ts,data:await b64FromBlob(loc.blob)});
       if(up.pdf!=="ok")throw new Error(MAJ_SCRIPT);
-      localStorage.setItem("eps_pdfup",String(meta.ts));
-    }
+      localStorage.setItem("eps_pdfup2",String(meta.ts));
+      pdfInfo="PDF envoyé vers votre Google Drive.";
+    }else pdfInfo="PDF à jour (déjà envoyé vers le Drive).";
     return;
   }
   if(!loc||loc.ts<meta.ts){ // un autre appareil a importé un PDF plus récent
@@ -660,9 +664,10 @@ async function syncPdf(){
     if(j.pdf!=="ok")throw new Error(MAJ_SCRIPT);
     if(j.data&&j.ts>=meta.ts){
       await idbOp("readwrite",s=>s.put({name:j.name,blob:blobFromB64(j.data,"application/pdf"),ts:j.ts},"edt"));
-      localStorage.setItem("eps_pdfup",String(j.ts));
+      localStorage.setItem("eps_pdfup2",String(j.ts));
+      pdfInfo="PDF récupéré depuis le Drive.";
       if(visible())renderPdf();
-    }
+    }else pdfInfo="Le PDF n'est pas encore sur le Drive : ouvrez l'application sur l'appareil où il a été importé (version à jour) et appuyez sur le bouton d'état.";
   }
 }
 async function sync(manual){
