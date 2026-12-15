@@ -8,6 +8,7 @@ PWA « EPS - Fonctionnement et matériel » : inventaire du matériel et utilisa
 - 14 sous-onglets : Athlétisme, Basket, Badminton, CO, Futsal, Handball, Natation, Accessoires, Multimédia, Ultimate, Sport partagé, Taekwondo, Tennis de table, Volley.
 - Une ligne = un libellé texte + une quantité entière ≥ 0. Total de quantité affiché sur chaque sous-onglet.
 - Disposition en grille multi-colonnes pour limiter le défilement.
+- Affichage en colonnes (nombre selon la largeur, ≈ 330 px par colonne). Chaque ligne mémorise sa colonne (`col`) et son rang (`c`) ; sans colonne enregistrée, remplissage ligne par ligne. Une colonne enregistrée supérieure au nombre de colonnes disponibles est ramenée à la dernière. Une nouvelle ligne va dans la colonne la moins remplie dès que des colonnes ont été personnalisées.
 - Ordre des lignes personnalisable par glisser-déposer via la poignée ⠿ (par sous-onglet). L'ordre est stocké dans le champ `c` de chaque ligne (les valeurs existantes sont redistribuées) ; les lignes déplacées reçoivent un nouveau `ts`, donc l'ordre se synchronise comme le reste.
 
 ## Emploi du temps

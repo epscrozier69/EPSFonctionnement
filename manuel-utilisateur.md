@@ -12,7 +12,7 @@ Pour partager avec des collègues : leur envoyer l'adresse GitHub Pages, ils l'i
 - Un bandeau **RAPPEL** affiche au départ : 13 ballons pour les sports collectifs (Basket, VB, HB), 26 pour le vortex. **✎ Modifier** permet de changer le texte (une information par ligne).
 - Choisir le sous-onglet (Athlétisme, Basket, … Volley). Le nombre à côté du nom est le total du matériel.
 - **+ Ajouter une ligne** : saisir le matériel (texte) et la quantité (boutons − / + ou saisie directe).
-- **⠿** (poignée à gauche de chaque ligne) : maintenir et glisser pour réordonner les lignes d'une catégorie ; l'ordre est enregistré et synchronisé.
+- **⠿** (poignée à gauche de chaque ligne) : maintenir et glisser pour réordonner les lignes d'une catégorie ; l'ordre est enregistré et synchronisé. Le matériel est présenté en colonnes : déposer la ligne sur une autre ligne (trait bleu au-dessus ou en dessous) ou dans une colonne vide (cadre en pointillés) pour l'aligner sous une autre, sans que la première ligne soit complète.
 - **×** supprime une ligne. Tout est enregistré automatiquement.
 
 ## Emploi du temps

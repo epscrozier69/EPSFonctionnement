@@ -48,7 +48,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .row input.nm{flex:1;min-width:0;border:0;font-size:.95rem;padding:7px 2px;background:transparent;color:var(--txt);outline:none}
 .row input.nm:focus{box-shadow:0 2px 0 var(--pri2)}
 .grip{width:22px;height:32px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:1.1rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
-.row.over{outline:2px dashed var(--pri);outline-offset:-2px}
+.cols{display:flex;gap:6px;align-items:stretch}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;min-height:56px;border-radius:10px}
+.col.overcol{outline:2px dashed var(--pri);outline-offset:-2px}
+.row.over{box-shadow:inset 0 3px 0 var(--pri)}
+.row.over.overb{box-shadow:inset 0 -3px 0 var(--pri)}
 .row.drag{position:relative;z-index:5;opacity:.85;box-shadow:0 4px 14px rgba(0,0,0,.25);border-color:var(--pri)}
 .qty{display:flex;align-items:center;background:#f1f5f9;border-radius:8px}
 .qty button{border:0;background:none;width:30px;height:32px;font-size:1.1rem;color:var(--pri);cursor:pointer;font-weight:700}
@@ -132,7 +136,7 @@ table.plan td.info{background:#fff}
     <div class="rappel"><b>RAPPEL</b><div id="rappelTxt"></div><button id="rappelBtn" title="Modifier le rappel">✎ Modifier</button></div>
     <div class="chips" id="cats"></div>
     <div class="bar"><h2 id="catTitle"></h2><button class="btn" id="addItem">+ Ajouter une ligne</button></div>
-    <div class="scroll"><div class="grid" id="items"></div></div>
+    <div class="scroll"><div class="cols" id="items"></div></div>
   </section>
   <section class="panel" id="panel-edt">
     <div class="chips" id="pl-sub">
@@ -231,6 +235,7 @@ function showTab(t){
   $("t-stock").classList.toggle("on",t==="stock");$("t-edt").classList.toggle("on",t==="edt");
   $("panel-stock").classList.toggle("on",t==="stock");$("panel-edt").classList.toggle("on",t==="edt");
   localStorage.setItem("eps_tab",t);
+  if(t==="stock"&&D&&D.items)renderStock(); // largeur connue : recalcul des colonnes
 }
 $("t-stock").onclick=()=>showTab("stock");$("t-edt").onclick=()=>showTab("edt");
 
@@ -246,6 +251,9 @@ function renderCats(){
     box.appendChild(b);
   });
 }
+/* Colonnes : nombre déduit de la largeur ; chaque ligne garde sa colonne (champ col) et son rang (champ c).
+   Sans colonne enregistrée, remplissage ligne par ligne comme avant. */
+function nbCols(){const w=$("items").clientWidth||innerWidth;return Math.max(1,Math.floor((w+6)/336));}
 function renderStock(){
   renderCats();
   $("catTitle").textContent=curCat;
@@ -253,7 +261,8 @@ function renderStock(){
   const its=catItems(curCat);
   if(!its.length){g.innerHTML='<div class="empty">Aucun matériel. Appuyez sur « + Ajouter une ligne ».</div>';g.style.display="block";return;}
   g.style.display="";
-  its.forEach(([id,it])=>g.appendChild(rowEl(id,it)));
+  const n=nbCols(),cols=Array.from({length:n},()=>{const c=document.createElement("div");c.className="col";g.appendChild(c);return c;});
+  its.forEach(([id,it],i)=>cols[typeof it.col==="number"?Math.min(it.col,n-1):i%n].appendChild(rowEl(id,it)));
 }
 function rowEl(id,it){
   const r=document.createElement("div");r.className="row";
@@ -278,29 +287,40 @@ function startDrag(e,r,h){
   e.preventDefault();const g=$("items");
   h.setPointerCapture(e.pointerId);r.classList.add("drag");
   /* La ligne suit le doigt (transform) sans quitter le DOM, sinon le navigateur perd la capture du pointeur ; elle est déplacée au relâchement */
-  const x0=e.clientX,y0=e.clientY;let tgt=null;
+  const x0=e.clientX,y0=e.clientY;let tgt=null,after=false;
+  const clr=()=>g.querySelectorAll(".over,.overcol").forEach(n=>{n.classList.remove("over","overb","overcol");});
   const mv=ev=>{
     r.style.transform="translate("+(ev.clientX-x0)+"px,"+(ev.clientY-y0)+"px)";
-    const o=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest(".row")).find(n=>n&&n!==r);
-    if(tgt)tgt.classList.remove("over");
-    tgt=o&&o!==r&&o.parentNode===g?o:null;
-    if(tgt)tgt.classList.add("over");
+    const els=document.elementsFromPoint(ev.clientX,ev.clientY);
+    const o=els.map(n=>n.closest(".row")).find(n=>n&&n!==r);
+    clr();tgt=null;
+    if(o){const b=o.getBoundingClientRect();tgt=o;after=ev.clientY>b.top+b.height/2;o.classList.add("over");if(after)o.classList.add("overb");}
+    else{const c=els.find(n=>n.classList&&n.classList.contains("col")&&n.parentNode===g);if(c){tgt=c;c.classList.add("overcol");}}
   };
   const up=()=>{
     h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);
     r.classList.remove("drag");r.style.transform="";
-    if(tgt){tgt.classList.remove("over");const kids=[...g.children];if(kids.indexOf(r)<kids.indexOf(tgt))tgt.after(r);else tgt.before(r);}
-    const ids=[...g.children].map(k=>k.dataset.id);
-    const cs=ids.map(i=>D.items[i].c||0).sort((a,b)=>a-b);
+    const t=tgt;clr();
+    if(t){if(t.classList.contains("col"))t.appendChild(r);else if(after)t.after(r);else t.before(r);}
+    /* enregistrement : colonne et rang de toutes les lignes (ordre colonne par colonne) */
+    const cols=[...g.children].filter(k=>k.classList.contains("col"));
+    const ids=[];cols.forEach((c,ci)=>[...c.children].forEach(k=>ids.push([k.dataset.id,ci])));
+    const cs=ids.map(([i])=>D.items[i].c||0).sort((a,b)=>a-b);
     for(let i=1;i<cs.length;i++)if(cs[i]<=cs[i-1])cs[i]=cs[i-1]+1;
     let ch=false;
-    ids.forEach((i,n)=>{const it=D.items[i];if(it.c!==cs[n]){it.c=cs[n];it.ts=now();ch=true;}});
-    if(ch){save();renderStock();}
+    ids.forEach(([i,c],k)=>{const it=D.items[i];if(it.c!==cs[k]||it.col!==c){it.c=cs[k];it.col=c;it.ts=now();ch=true;}});
+    if(ch)save();
+    renderStock();
   };
   h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up);
 }
 $("addItem").onclick=()=>{
-  const id=uid();D.items[id]={cat:curCat,name:"",qty:0,ts:now(),c:now()};save();renderStock();
+  const id=uid(),its=catItems(curCat),it={cat:curCat,name:"",qty:0,ts:now(),c:now()};
+  if(its.some(([,v])=>typeof v.col==="number")){ // colonnes personnalisées : la nouvelle ligne va dans la colonne la moins remplie
+    const n=nbCols(),cnt=Array(n).fill(0);its.forEach(([,v],i)=>cnt[typeof v.col==="number"?Math.min(v.col,n-1):i%n]++);
+    it.col=cnt.indexOf(Math.min(...cnt));
+  }
+  D.items[id]=it;save();renderStock();
   const ins=$("items").querySelectorAll("input.nm");const l=ins[ins.length-1];if(l){l.focus();l.scrollIntoView({block:"center"});}
 };
 
@@ -533,7 +553,7 @@ async function renderPdf(){
   $("pdfOpen").style.display=$("pdfDel").style.display=$("pdfUse").style.display=pdfUrl?"":"none";
 }
 $("pdfCanvas").onclick=()=>{pdfZoom=!pdfZoom;$("pdfView").scrollTo(0,0);queueDraw();};
-addEventListener("resize",()=>{if($("v-pdf").style.display!=="none")queueDraw();});
+addEventListener("resize",()=>{if($("panel-stock").classList.contains("on")&&!document.querySelector(".row.drag")&&$("items").querySelector(".col")&&nbCols()!==$("items").querySelectorAll(":scope>.col").length)renderStock();if($("v-pdf").style.display!=="none")queueDraw();});
 $("pdfImp").onclick=()=>$("pdfFile").click();
 /* Lit le PDF et remplace le tableau d'utilisation des installations (après confirmation) */
 async function applyPdf(blob,name){
