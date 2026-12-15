@@ -18,7 +18,7 @@ PWA « EPS - Fonctionnement et matériel » : inventaire du matériel et utilisa
 - L’installation est déduite de l’activité : Bad, VB, Ult, HB → Gymnase ; Acro, TT → Salle EPS ; Lutte → Salle EPS, sauf « Lutte TV » → Salle TV ; Danse → uniquement selon la mention (« gym » → Gymnase, « EPS » → Salle EPS, « poly » → Salle polyvalente), sinon « Salle ? » ; Biathlon, Ep co → Plateau (« gym » → Gymnase) ; Haies, Relais → Couloir ; Nat → Piscine ; Rugby ou « dh » → Extérieur.
 - Cases modifiables (classe + activités), synchronisées ; retour possible à la valeur d’origine.
 - Export PDF via impression pleine page A4 paysage (hauteur et largeur exploitées).
-- Import d'un PDF d'emploi du temps, stocké localement (IndexedDB), non synchronisé.
+- Import d’un PDF d’emploi du temps, stocké localement (IndexedDB) et synchronisé : métadonnées {nom, ts} avec les données, fichier envoyé / récupéré à part via le script (opérations putpdf / getpdf, base64, le plus récent gagne, retrait propagé).
 
 ## Charte graphique
 - Aucune teinte verte (ni turquoise) : interface et icône en bleu.

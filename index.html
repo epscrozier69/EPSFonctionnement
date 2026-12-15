@@ -494,11 +494,11 @@ async function applyPdf(blob,name){
   }catch(e){toast(e.message||"Lecture du PDF impossible");}
 }
 $("pdfFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{await idbOp("readwrite",s=>s.put({name:f.name,blob:f,ts:now()},"edt"));}catch(x){toast("Échec de l'import");}
+  const T=now();try{await idbOp("readwrite",s=>s.put({name:f.name,blob:f,ts:T},"edt"));D.texts.edtpdf={name:f.name,ts:T};save();}catch(x){toast("Échec de l'import");}
   e.target.value="";await renderPdf();await applyPdf(f,f.name);};
 $("pdfUse").onclick=async()=>{let f=null;try{f=await idbOp("readonly",s=>s.get("edt"));}catch(e){}if(f&&f.blob)applyPdf(f.blob,f.name);};
 $("pdfOpen").onclick=()=>{if(pdfUrl)window.open(pdfUrl,"_blank");};
-$("pdfDel").onclick=async()=>{if(confirm("Retirer le PDF de cet appareil ?")){await idbOp("readwrite",s=>s.delete("edt"));renderPdf();}};
+$("pdfDel").onclick=async()=>{if(confirm("Retirer le PDF de cet appareil ?")){await idbOp("readwrite",s=>s.delete("edt"));D.texts.edtpdf={name:"",del:true,ts:now()};save();renderPdf();}};
 
 /* ---------- Lecture du PDF de l'emploi du temps (pdf.js intégré dans lib/) ---------- */
 let pdfLibP=null;
@@ -625,6 +625,43 @@ function idleStatus(){
   if(!navigator.onLine)return setStatus("off","Hors ligne");
   setStatus("ok",lastSync?"Synchronisé "+new Date(lastSync).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"Prêt");
 }
+/* ---------- Synchronisation du fichier PDF (même script Google) ----------
+   D.texts.edtpdf = {name, ts} (ou {del:true, ts}) voyage avec les données ; le fichier lui-même est envoyé / récupéré à part. */
+const b64FromBlob=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
+const blobFromB64=(s,t)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:t});};
+async function callScript(obj){
+  const r=await fetch(S.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({k:S.key},obj)),cache:"no-store",redirect:"follow"});
+  if(!r.ok)throw new Error("Serveur : erreur "+r.status);
+  let j;try{j=await r.json();}catch(e){throw new Error("Réponse illisible : vérifiez l'adresse du script");}
+  if(!j||!j.ok)throw new Error((j&&j.err)||"Réponse invalide du script");
+  return j;
+}
+async function syncPdf(){
+  let loc=null;try{loc=await idbOp("readonly",s=>s.get("edt"));}catch(e){}
+  let meta=D.texts.edtpdf;
+  if(!meta&&loc){meta=D.texts.edtpdf={name:loc.name,ts:loc.ts};localStorage.setItem(LS,JSON.stringify(D));} // PDF importé avant la synchro
+  if(!meta)return;
+  const visible=()=>$("v-pdf").style.display!=="none";
+  if(meta.del){ // retiré sur un autre appareil
+    if(loc&&loc.ts<meta.ts){await idbOp("readwrite",s=>s.delete("edt"));if(visible())renderPdf();}
+    return;
+  }
+  if(loc&&loc.ts===meta.ts){ // à jour ici : envoyer au script si ce n'est pas déjà fait
+    if(localStorage.getItem("eps_pdfup")!==String(meta.ts)){
+      await callScript({op:"putpdf",name:loc.name,ts:loc.ts,data:await b64FromBlob(loc.blob)});
+      localStorage.setItem("eps_pdfup",String(meta.ts));
+    }
+    return;
+  }
+  if(!loc||loc.ts<meta.ts){ // un autre appareil a importé un PDF plus récent
+    const j=await callScript({op:"getpdf"});
+    if(j.data&&j.ts>=meta.ts){
+      await idbOp("readwrite",s=>s.put({name:j.name,blob:blobFromB64(j.data,"application/pdf"),ts:j.ts},"edt"));
+      localStorage.setItem("eps_pdfup",String(j.ts));
+      if(visible())renderPdf();
+    }
+  }
+}
 async function sync(manual){
   if(!S.url){if(manual)toast("Configurez la synchro dans Réglages");return idleStatus();}
   if(!navigator.onLine){setStatus("off","Hors ligne");return;}
@@ -643,6 +680,7 @@ async function sync(manual){
     const before=JSON.stringify(D);
     merge(D,d);
     if(JSON.stringify(D)!==before){localStorage.setItem(LS,JSON.stringify(D));renderAll();}
+    await syncPdf();
     lastSync=new Date().toISOString();localStorage.setItem("eps_lastsync",lastSync);idleStatus();
   }catch(e){setStatus("err","Erreur synchro");if(manual)toast(e.message||"Erreur de synchro");clearTimeout(timer);timer=setTimeout(()=>sync(false),60000);}
   syncing=false;

@@ -7,7 +7,7 @@
  *    Exécuter en tant que : Moi / Qui a accès : Tout le monde.
  * 3. Copier l'adresse se terminant par /exec dans l'application (Réglages).
  *
- * Les données sont stockées dans un fichier de VOTRE Google Drive (NOM_FICHIER).
+ * Les données sont stockées dans un fichier de VOTRE Google Drive (NOM_FICHIER). Le PDF de l’emploi du temps est stocké dans un second fichier (NOM_PDF).
  * Chaque appareil envoie ses données ; le script les fusionne avec celles du Drive :
  * pour chaque élément, la version la plus récente (champ ts) l'emporte. Rien n'est supprimé
  * ni remplacé par une version vide. La clé est vérifiée à chaque appel.
@@ -46,6 +46,7 @@ function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents);
     if (req.k !== CLE) return reponse_({ ok: false, err: "Clé incorrecte" });
+    if (req.op === "getpdf" || req.op === "putpdf") return operationPdf_(req);
     const cur = lire_();
     const d = req.d || {};
     fusionMap_(cur.items, d.items);
@@ -64,4 +65,34 @@ function doPost(e) {
 function doGet(e) {
   if (!e.parameter || e.parameter.k !== CLE) return reponse_({ ok: false, err: "Clé incorrecte" });
   try { return reponse_({ ok: true, d: lire_() }); } catch (err) { return reponse_({ ok: false, err: String(err) }); }
+}
+
+// ---- Fichier PDF de l'emploi du temps (stocké en base64 dans un second fichier du Drive) ----
+const NOM_PDF = "eps-fonctionnement-edt.pdf.b64";
+
+function lirePdf_() {
+  const it = DriveApp.getFilesByName(NOM_PDF);
+  if (!it.hasNext()) return null;
+  const p = PropertiesService.getScriptProperties();
+  return { name: p.getProperty("pdfName") || "emploi-du-temps.pdf", ts: Number(p.getProperty("pdfTs")) || 0, data: it.next().getBlob().getDataAsString() };
+}
+
+function ecrirePdf_(name, ts, data) {
+  const it = DriveApp.getFilesByName(NOM_PDF);
+  if (it.hasNext()) it.next().setContent(data); else DriveApp.createFile(NOM_PDF, data, MimeType.PLAIN_TEXT);
+  const p = PropertiesService.getScriptProperties();
+  p.setProperty("pdfName", String(name || "emploi-du-temps.pdf"));
+  p.setProperty("pdfTs", String(ts));
+}
+
+function operationPdf_(req) {
+  if (req.op === "getpdf") {
+    const f = lirePdf_();
+    return reponse_(f ? { ok: true, name: f.name, ts: f.ts, data: f.data } : { ok: true, data: null });
+  }
+  // putpdf : on n'écrase que par un fichier plus récent et qui ressemble à un PDF (base64 de « %PDF »)
+  if (typeof req.data !== "string" || req.data.indexOf("JVBER") !== 0) return reponse_({ ok: false, err: "Fichier PDF invalide" });
+  const cur = Number(PropertiesService.getScriptProperties().getProperty("pdfTs")) || 0;
+  if ((req.ts || 0) > cur) ecrirePdf_(req.name, req.ts, req.data);
+  return reponse_({ ok: true });
 }

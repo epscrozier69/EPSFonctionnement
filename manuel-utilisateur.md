@@ -23,7 +23,7 @@ Pour partager avec des collègues : leur envoyer l'adresse GitHub Pages, ils l'i
 - « Salle ? » : danse sans salle précisée ; appuyer sur la case et écrire « Danse gym », « Danse EPS » ou « Danse poly ».
 - Appuyer sur une case pour la corriger ; **Valeur d’origine** rétablit l’emploi du temps initial.
 - **PDF / Imprimer** : exporte le tableau en pleine page (paysage) via la fenêtre d'impression → « Enregistrer au format PDF ».
-- **Emploi du temps (PDF)** : importer le PDF de l'emploi du temps actuel. Il reste sur l'appareil (non synchronisé). Le document s’affiche en pleine page ; toucher le document l’agrandit ou le réduit. « Ouvrir » l’ouvre dans le lecteur PDF de l’appareil.
+- **Emploi du temps (PDF)** : importer le PDF de l'emploi du temps actuel. Il est synchronisé avec les autres appareils par le script Google (si la synchro est configurée) : l’importer une seule fois suffit. Le document s’affiche en pleine page ; toucher le document l’agrandit ou le réduit. « Ouvrir » l’ouvre dans le lecteur PDF de l’appareil.
 
 ## Synchronisation entre appareils (facultative, via Google Apps Script)
 Le point coloré en haut à droite indique l'état : bleu = synchronisé, orange = hors ligne, rouge = erreur, gris = local seulement.
@@ -40,6 +40,8 @@ Le point coloré en haut à droite indique l'état : bleu = synchronisé, orange
 ⚙ Réglages → coller l'adresse et saisir la clé → **Enregistrer et synchroniser**.
 
 Test : ouvrir `adresse/exec?k=VOTRE_CLE` dans un navigateur : une réponse `{"ok":true,…}` s'affiche.
+
+**Le PDF de l’emploi du temps est aussi synchronisé** (fichier `eps-fonctionnement-edt.pdf.b64` dans votre Drive). Si vous aviez déjà créé le script avant cette fonction, recollez le nouveau contenu de `synchro-google-apps-script.gs` puis *Déployer → Gérer les déploiements → Modifier → Nouvelle version*.
 
 **Fonctionnement** : au démarrage, au retour en ligne, 3 s après une modification, et via le bouton d'état. Les données sont fusionnées élément par élément (le plus récent gagne), rien n'est écrasé. Sans réseau, l'application continue de fonctionner et se synchronise plus tard.
 **Sécurité** : l'adresse et la clé jouent le rôle de mot de passe, ne les communiquez qu'à vos collègues de confiance. Après une modification du script, refaire *Déployer → Gérer les déploiements → Modifier → Nouvelle version*.
