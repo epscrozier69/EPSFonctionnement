@@ -26,7 +26,7 @@ PWA « EPS - Fonctionnement et matériel » : inventaire du matériel et utilisa
 ## Données et synchronisation
 - Local d'abord (localStorage). Chaque élément (ligne de matériel, case, période) porte un horodatage `ts` ; les suppressions sont des marqueurs (`del`).
 - Fusion sans perte : par élément, la version la plus récente l'emporte.
-- Fichier `data/eps-sync.json` lu/écrit via l'API GitHub Contents (jeton local fine-grained). Conflit SHA (409/422) : relecture, fusion, nouvelle tentative (3 fois).
-- Garde-fou : une réponse serveur vide ou illisible alors que l'appareil a des données ne remplace jamais les données locales ; statut « erreur » et nouvelle tentative après 60 s. Une réponse 404 (fichier absent) est traitée comme première synchro.
+- Synchronisation via une application Web Google Apps Script (fichier JSON dans le Drive de l’utilisatrice, `synchro-google-apps-script.gs`). Un seul échange POST : l’appareil envoie ses données, le script les fusionne (par élément, `ts` le plus récent gagne, sous verrou) et renvoie le résultat, fusionné à son tour dans l’appareil. Accès protégé par une clé partagée (enregistrée localement) ; aucune donnée n’est supprimée ni remplacée par une version vide.
+- Garde-fou : une réponse vide, illisible ou incomplète alors que l’appareil a des données ne remplace jamais les données locales ; statut « erreur » et nouvelle tentative après 60 s.
 - Déclencheurs : démarrage, événement `online`, retour au premier plan, 3 s après modification, bouton manuel. Aucun blocage hors ligne.
 - Sauvegarde : export / import JSON (import fusionné).

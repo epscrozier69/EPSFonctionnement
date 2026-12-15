@@ -182,11 +182,8 @@ table.plan td.info{background:#fff}
   <h3>Réglages et synchronisation</h3>
   <div style="margin:4px 0 8px"><button class="btn sec" id="yearBtn">📅 Année scolaire (périodes, trimestres)</button></div>
   <div class="help" id="syncInfo"></div>
-  <label>Propriétaire GitHub</label><input type="text" id="sOwner" autocomplete="off" autocapitalize="off">
-  <label>Dépôt</label><input type="text" id="sRepo" autocomplete="off" autocapitalize="off">
-  <label>Branche</label><input type="text" id="sBranch" autocomplete="off" autocapitalize="off">
-  <label>Fichier de synchro</label><input type="text" id="sPath" autocomplete="off" autocapitalize="off">
-  <label>Jeton GitHub (fine-grained, limité au dépôt, enregistré sur cet appareil uniquement)</label><input type="password" id="sToken" autocomplete="off">
+  <label>Adresse du script Google (se termine par /exec)</label><input type="text" id="sUrl" autocomplete="off" autocapitalize="off" placeholder="https://script.google.com/macros/s/…/exec">
+  <label>Clé (la même que dans le script ; enregistrée sur cet appareil uniquement)</label><input type="password" id="sKey" autocomplete="off">
   <div class="foot">
     <button class="btn sec" id="expBtn">Exporter JSON</button>
     <button class="btn sec" id="impBtn">Importer JSON</button>
@@ -214,7 +211,7 @@ function seed(d){
   return d;
 }
 function load(){try{return seed(JSON.parse(localStorage.getItem(LS))||{});}catch(e){return seed({});}}
-let S=(()=>{try{return Object.assign({owner:"",repo:"",branch:"main",path:"data/eps-sync.json",token:""},JSON.parse(localStorage.getItem(LSS))||{});}catch(e){return {owner:"",repo:"",branch:"main",path:"data/eps-sync.json",token:""};}})();
+let S=(()=>{const d={url:"",key:""};try{return Object.assign(d,JSON.parse(localStorage.getItem(LSS))||{});}catch(e){return d;}})();
 let lastSync=localStorage.getItem("eps_lastsync")||"";
 function save(){localStorage.setItem(LS,JSON.stringify(D));scheduleSync();}
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2500);}
@@ -576,13 +573,14 @@ $("yEmpty").onclick=()=>{
 
 /* ---------- Réglages / export / import ---------- */
 function openSettings(){
-  $("sOwner").value=S.owner;$("sRepo").value=S.repo;$("sBranch").value=S.branch;$("sPath").value=S.path;$("sToken").value=S.token;
-  $("syncInfo").textContent="Synchro facultative via un fichier JSON dans votre dépôt GitHub (GitHub Pages). Dernière synchro : "+(lastSync?new Date(lastSync).toLocaleString("fr-FR"):"jamais")+". Rappel : la lecture du JSON reste publique.";
+  $("sUrl").value=S.url;$("sKey").value=S.key;
+  $("syncInfo").textContent="Synchro facultative via Google Apps Script (voir le manuel). Dernière synchro : "+(lastSync?new Date(lastSync).toLocaleString("fr-FR"):"jamais")+".";
   $("mSet").classList.add("on");
 }
 $("setBtn").onclick=openSettings;
 $("sSave").onclick=()=>{
-  S={owner:$("sOwner").value.trim(),repo:$("sRepo").value.trim(),branch:$("sBranch").value.trim()||"main",path:$("sPath").value.trim()||"data/eps-sync.json",token:$("sToken").value.trim()};
+  S={url:$("sUrl").value.trim(),key:$("sKey").value.trim()};
+  if(S.url&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(S.url))return toast("L'adresse doit se terminer par /exec");
   localStorage.setItem(LSS,JSON.stringify(S));closeModals();sync(true);
 };
 $("expBtn").onclick=()=>{
@@ -594,49 +592,36 @@ $("impFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const r=JSON.parse(await f.text());if(!r||typeof r!=="object"||!r.items)throw 0;merge(D,r);save();renderAll();toast("Import fusionné");}
   catch(x){toast("Fichier JSON invalide");}e.target.value="";};
 
-/* ---------- Synchronisation GitHub ---------- */
+/* ---------- Synchronisation (Google Apps Script) ---------- */
 function mergeMap(a,b){let ch=false;for(const k in (b||{})){if(!a[k]||(b[k].ts||0)>(a[k].ts||0)){a[k]=b[k];ch=true;}}return ch;}
 function merge(a,b){const x=mergeMap(a.items,b.items),y=mergeMap(a.cells,b.cells),w=mergeMap(a.texts,b.texts);return x||y||w;}
 function hasData(d){return !!(d&&((d.items&&Object.keys(d.items).length)||(d.cells&&Object.keys(d.cells).length)||(d.texts&&d.texts.rappel&&d.texts.rappel.ts>0)));}
-function b64enc(s){const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b);}
-function b64dec(s){const b=atob(s.replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u);}
 function setStatus(k,t){$("syncDot").className="dot "+k;$("syncTxt").textContent=t;}
 let syncing=false,timer=null;
 function scheduleSync(){clearTimeout(timer);timer=setTimeout(()=>sync(false),3000);}
-function api(){return "https://api.github.com/repos/"+encodeURIComponent(S.owner)+"/"+encodeURIComponent(S.repo)+"/contents/"+S.path.split("/").map(encodeURIComponent).join("/");}
-function hdr(){const h={"Accept":"application/vnd.github+json"};if(S.token)h.Authorization="Bearer "+S.token;return h;}
 function idleStatus(){
-  if(!S.owner||!S.repo)return setStatus("","Local");
+  if(!S.url)return setStatus("","Local");
   if(!navigator.onLine)return setStatus("off","Hors ligne");
   setStatus("ok",lastSync?"Synchronisé "+new Date(lastSync).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"Prêt");
 }
 async function sync(manual){
-  if(!S.owner||!S.repo){if(manual)toast("Configurez la synchro dans Réglages");return idleStatus();}
+  if(!S.url){if(manual)toast("Configurez la synchro dans Réglages");return idleStatus();}
   if(!navigator.onLine){setStatus("off","Hors ligne");return;}
   if(syncing)return;syncing=true;setStatus("busy","Synchro…");
   try{
-    for(let essai=0;essai<4;essai++){
-      const r=await fetch(api()+"?ref="+encodeURIComponent(S.branch)+"&t="+now(),{headers:hdr(),cache:"no-store"});
-      let sha=null,remote=null;
-      if(r.status===404){remote=null;}
-      else if(r.ok){
-        const j=await r.json();sha=j.sha;
-        try{remote=JSON.parse(b64dec(j.content||""));}catch(e){remote=null;}
-        // Garde-fou : réponse vide/illisible alors que l'appareil a des données -> erreur, jamais une suppression
-        if((!remote||!hasData(remote))&&hasData(D))throw new Error("Réponse serveur vide ou illisible : données locales conservées");
-      }else throw new Error("GitHub "+r.status);
-      const before=JSON.stringify(D);
-      if(remote)merge(D,remote);
-      if(JSON.stringify(D)!==before){localStorage.setItem(LS,JSON.stringify(D));renderAll();}
-      const out=JSON.stringify({v:1,items:D.items,cells:D.cells,texts:D.texts},null,1);
-      const same=remote&&JSON.stringify({v:1,items:remote.items||{},cells:remote.cells||{},texts:remote.texts||{}},null,1)===out;
-      if(same||!S.token){if(!same&&!S.token){setStatus("err","Jeton manquant");syncing=false;return;}break;}
-      const p=await fetch(api(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},hdr()),
-        body:JSON.stringify({message:"Synchro EPS",content:b64enc(out),branch:S.branch,sha:sha||undefined})});
-      if(p.ok)break;
-      if((p.status===409||p.status===422)&&essai<3)continue; // conflit SHA : relire, fusionner, réessayer
-      throw new Error("Écriture refusée ("+p.status+")");
-    }
+    // Un seul échange : on envoie nos données, le script les fusionne avec celles de Google Drive (élément le plus récent gagnant) et renvoie le résultat
+    const body=JSON.stringify({k:S.key,d:{v:1,items:D.items,cells:D.cells,texts:D.texts}});
+    const r=await fetch(S.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,cache:"no-store",redirect:"follow"});
+    if(!r.ok)throw new Error("Serveur : erreur "+r.status);
+    let j;try{j=await r.json();}catch(e){throw new Error("Réponse illisible : vérifiez l'adresse du script");}
+    if(!j||!j.ok)throw new Error((j&&j.err)||"Réponse invalide du script");
+    const d=j.d;
+    // Garde-fous : jamais remplacer les données locales par une réponse vide ou incomplète
+    if(!d||typeof d.items!=="object"||typeof d.cells!=="object"||typeof d.texts!=="object")throw new Error("Réponse incomplète : données locales conservées");
+    if(hasData(D)&&!hasData(d))throw new Error("Réponse vide alors que l'appareil a des données : conservées");
+    const before=JSON.stringify(D);
+    merge(D,d);
+    if(JSON.stringify(D)!==before){localStorage.setItem(LS,JSON.stringify(D));renderAll();}
     lastSync=new Date().toISOString();localStorage.setItem("eps_lastsync",lastSync);idleStatus();
   }catch(e){setStatus("err","Erreur synchro");if(manual)toast(e.message||"Erreur de synchro");clearTimeout(timer);timer=setTimeout(()=>sync(false),60000);}
   syncing=false;

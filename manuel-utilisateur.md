@@ -25,15 +25,24 @@ Pour partager avec des collègues : leur envoyer l'adresse GitHub Pages, ils l'i
 - **PDF / Imprimer** : exporte le tableau en pleine page (paysage) via la fenêtre d'impression → « Enregistrer au format PDF ».
 - **Emploi du temps (PDF)** : importer le PDF de l'emploi du temps actuel. Il reste sur l'appareil (non synchronisé). Sur Android, utiliser « Ouvrir ».
 
-## Synchronisation entre appareils (facultative)
+## Synchronisation entre appareils (facultative, via Google Apps Script)
 Le point coloré en haut à droite indique l'état : bleu = synchronisé, orange = hors ligne, rouge = erreur, gris = local seulement.
-1. Créer un dépôt GitHub public (celui de l'application).
-2. GitHub → Settings → Developer settings → Fine-grained tokens : jeton limité à ce dépôt, permission **Contents : Read and write**.
-3. Dans l'application : ⚙ Réglages → renseigner propriétaire, dépôt, branche, fichier (`data/eps-sync.json`) et le jeton → **Enregistrer et synchroniser**.
-4. Le jeton reste sur l'appareil, jamais dans le code. À faire sur chaque appareil.
 
-Synchro automatique : au démarrage, au retour en ligne, 3 s après une modification, et via le bouton d'état. Sans jeton, l'appareil ne fait que lire.
-Rappel : la lecture du fichier JSON reste publique.
+**Mise en place (une fois, avec votre compte Google)**
+1. Aller sur https://script.google.com → **Nouveau projet**.
+2. Effacer le contenu et coller celui du fichier `synchro-google-apps-script.gs`.
+3. Remplacer `CHANGEZ-MOI` par un mot de passe de votre choix (la « clé »), puis enregistrer.
+4. **Déployer → Nouveau déploiement → type « Application Web »** ; *Exécuter en tant que* : **Moi** ; *Qui a accès* : **Tout le monde** → Déployer.
+5. Autoriser l'accès demandé (Google Drive : le script crée un fichier `eps-fonctionnement-sync.json` dans votre Drive). Si Google affiche « application non validée » : *Paramètres avancés → Accéder au projet*.
+6. Copier l'**adresse de l'application Web** (elle se termine par `/exec`).
+
+**Sur chaque appareil (tablette, ordinateur, téléphone)**
+⚙ Réglages → coller l'adresse et saisir la clé → **Enregistrer et synchroniser**.
+
+Test : ouvrir `adresse/exec?k=VOTRE_CLE` dans un navigateur : une réponse `{"ok":true,…}` s'affiche.
+
+**Fonctionnement** : au démarrage, au retour en ligne, 3 s après une modification, et via le bouton d'état. Les données sont fusionnées élément par élément (le plus récent gagne), rien n'est écrasé. Sans réseau, l'application continue de fonctionner et se synchronise plus tard.
+**Sécurité** : l'adresse et la clé jouent le rôle de mot de passe, ne les communiquez qu'à vos collègues de confiance. Après une modification du script, refaire *Déployer → Gérer les déploiements → Modifier → Nouvelle version*.
 
 ## Sauvegarde
 ⚙ Réglages → **Exporter JSON** (sauvegarde) / **Importer JSON** (fusionné avec les données actuelles, sans rien écraser de plus récent).
