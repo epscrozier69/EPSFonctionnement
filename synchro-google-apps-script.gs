@@ -88,11 +88,11 @@ function ecrirePdf_(name, ts, data) {
 function operationPdf_(req) {
   if (req.op === "getpdf") {
     const f = lirePdf_();
-    return reponse_(f ? { ok: true, name: f.name, ts: f.ts, data: f.data } : { ok: true, data: null });
+    return reponse_(f ? { ok: true, pdf: "ok", name: f.name, ts: f.ts, data: f.data } : { ok: true, pdf: "ok", data: null });
   }
   // putpdf : on n'écrase que par un fichier plus récent et qui ressemble à un PDF (base64 de « %PDF »)
   if (typeof req.data !== "string" || req.data.indexOf("JVBER") !== 0) return reponse_({ ok: false, err: "Fichier PDF invalide" });
   const cur = Number(PropertiesService.getScriptProperties().getProperty("pdfTs")) || 0;
   if ((req.ts || 0) > cur) ecrirePdf_(req.name, req.ts, req.data);
-  return reponse_({ ok: true });
+  return reponse_({ ok: true, pdf: "ok" });
 }
