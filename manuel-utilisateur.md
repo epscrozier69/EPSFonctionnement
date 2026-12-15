@@ -12,6 +12,7 @@ Pour partager avec des collègues : leur envoyer l'adresse GitHub Pages, ils l'i
 - Un bandeau **RAPPEL** affiche au départ : 13 ballons pour les sports collectifs (Basket, VB, HB), 26 pour le vortex. **✎ Modifier** permet de changer le texte (une information par ligne).
 - Choisir le sous-onglet (Athlétisme, Basket, … Volley). Le nombre à côté du nom est le total du matériel.
 - **+ Ajouter une ligne** : saisir le matériel (texte) et la quantité (boutons − / + ou saisie directe).
+- **⠿** (poignée à gauche de chaque ligne) : maintenir et glisser pour réordonner les lignes d'une catégorie ; l'ordre est enregistré et synchronisé.
 - **×** supprime une ligne. Tout est enregistré automatiquement.
 
 ## Emploi du temps
@@ -20,7 +21,8 @@ Pour partager avec des collègues : leur envoyer l'adresse GitHub Pages, ils l'i
 - Un trait épais sépare les jours.
 - Menu **Cycle** (Aucun, Cycle 1 à 3 ; mêmes dates que les trimestres) : les cases de 5e, 4e et 3e listent l’activité de chaque période du cycle (P1, P2…), colorée selon l’installation ; les 6e suivent le cycle. Les menus Période et Trimestre sont alors grisés.
 - **Nouvelle année scolaire** : (1) ⚙ Réglages → **Année scolaire** : saisir les dates des périodes et des trimestres ; (2) onglet **Emploi du temps (PDF)** → **Importer un PDF** : l’application lit le PDF et refait le tableau (professeurs, créneaux, classes, activités) après confirmation. Les cases dont la lecture est incertaine sont entourées en rouge pointillé ; appuyer dessus pour les corriger. **Mettre à jour le tableau** relit le PDF déjà importé. Le PDF doit avoir la même mise en page que celui de 2026-2027 (colonnes Q1/Q2, horaires à gauche, 5 activités sous chaque classe de 5e-4e-3e, 3 sous chaque 6e).
-- « Salle ? » : danse sans salle précisée ; appuyer sur la case et écrire « Danse gym », « Danse EPS » ou « Danse poly ».
+- « Salle ? » : danse sans salle précisée ; appuyer sur la case et choisir le lieu dans la liste à droite de l’activité (Gymnase, Salle EPS, Polyvalente…).
+- Dans la fenêtre de modification, chaque activité a un champ texte et une liste **Lieu** : le lieu d’origine est proposé automatiquement et reste modifiable. Il n’est plus nécessaire d’écrire le lieu dans le libellé (il n’apparaît qu’une fois dans la case).
 - Appuyer sur une case pour la corriger ; **Valeur d’origine** rétablit l’emploi du temps initial.
 - **PDF / Imprimer** : exporte le tableau en pleine page (paysage) via la fenêtre d'impression → « Enregistrer au format PDF ».
 - **Synchroniser le PDF** (onglet PDF) : lance la synchro et indique l’état du PDF (envoyé vers le Drive, récupéré, pas encore sur le Drive…).

@@ -8,8 +8,10 @@ PWA « EPS - Fonctionnement et matériel » : inventaire du matériel et utilisa
 - 14 sous-onglets : Athlétisme, Basket, Badminton, CO, Futsal, Handball, Natation, Accessoires, Multimédia, Ultimate, Sport partagé, Taekwondo, Tennis de table, Volley.
 - Une ligne = un libellé texte + une quantité entière ≥ 0. Total de quantité affiché sur chaque sous-onglet.
 - Disposition en grille multi-colonnes pour limiter le défilement.
+- Ordre des lignes personnalisable par glisser-déposer via la poignée ⠿ (par sous-onglet). L'ordre est stocké dans le champ `c` de chaque ligne (les valeurs existantes sont redistribuées) ; les lignes déplacées reçoivent un nouveau `ts`, donc l'ordre se synchronise comme le reste.
 
 ## Emploi du temps
+- Modification d'une case : chaque activité (période/trimestre) a un libellé et un lieu (liste déroulante). Le lieu d'origine est déduit du libellé (Danse poly → Polyvalente) puis modifiable ; il est enregistré dans `lieux[]` de la case. Les mots de lieu (gym, poly, EPS, TV, dh) sont retirés du libellé pour que l'installation ne s'affiche qu'une fois (pastille de lieu).
 - Grille identique à l’emploi du temps du 09-09-2026 : 5 créneaux, 5 jours, 4 professeurs, Q1/Q2.
 - Périodes (5e-4e-3e) : P1 01/09–16/10, P2 02/11–18/12, P3 04/01–12/02, P4 01/03–09/04, P5 26/04–25/06. Trimestres (6e) : T1 01/09–04/12, T2 07/12–26/03, T3 30/03–02/07.
 - Cycles 1 à 3 : mêmes dates que les trimestres. Pour les 5e-4e-3e, affichage de toutes les périodes ayant des semaines dans le cycle (C1 : P1, P2 ; C2 : P2, P3, P4 ; C3 : P4, P5).

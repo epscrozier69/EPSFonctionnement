@@ -47,6 +47,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .row{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 4px 3px 8px}
 .row input.nm{flex:1;min-width:0;border:0;font-size:.95rem;padding:7px 2px;background:transparent;color:var(--txt);outline:none}
 .row input.nm:focus{box-shadow:0 2px 0 var(--pri2)}
+.grip{width:22px;height:32px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:1.1rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.row.over{outline:2px dashed var(--pri);outline-offset:-2px}
+.row.drag{position:relative;z-index:5;opacity:.85;box-shadow:0 4px 14px rgba(0,0,0,.25);border-color:var(--pri)}
 .qty{display:flex;align-items:center;background:#f1f5f9;border-radius:8px}
 .qty button{border:0;background:none;width:30px;height:32px;font-size:1.1rem;color:var(--pri);cursor:pointer;font-weight:700}
 .qty input{width:44px;border:0;background:transparent;text-align:center;font-size:.98rem;font-weight:700;color:var(--txt);padding:6px 0;-moz-appearance:textfield;outline:none}
@@ -89,6 +92,9 @@ table.plan td.info{background:#fff}
 .modal h3{margin:0 0 10px}
 .modal label{display:block;font-size:.82rem;color:var(--mut);margin:8px 0 3px}
 .modal input[type=text],.modal input[type=password],.modal textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;font-family:inherit}
+.modal .actrow{display:flex;gap:6px}
+.modal .actrow input{flex:1;min-width:0}
+.modal .actrow select{width:42%;min-width:0;padding:9px 4px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:.9rem;background:#fff}
 .modal .acts{display:flex;flex-wrap:wrap;gap:6px}
 .modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .help{font-size:.78rem;color:var(--mut);margin:4px 0}
@@ -161,7 +167,7 @@ table.plan td.info{background:#fff}
   <h3 id="cellTitle"></h3>
   <label>Classe (ou libellé seul, ex. AS Futsal)</label><input type="text" id="cellCls">
   <div id="cellActs"></div>
-  <div class="help">Précisez la salle si besoin : « Danse poly », « Danse EPS », « Danse gym », « Lutte TV », « Biathlon gym », « HB dh » (dehors).</div>
+  <div class="help">Le lieu proposé à droite de chaque activité est déduit du nom ; vous pouvez le changer (ex. Danse → Polyvalente). Inutile de l'écrire dans le libellé.</div>
   <div class="foot"><button class="btn dng" id="cellClr">Vider</button><button class="btn sec" id="cellReset">Valeur d'origine</button><button class="btn sec" data-close>Annuler</button><button class="btn" id="cellOk">OK</button></div>
 </div></div>
 
@@ -263,7 +269,35 @@ function rowEl(id,it){
   q.append(mi,qi,pl);
   const x=document.createElement("button");x.className="x";x.textContent="×";x.title="Supprimer";
   x.onclick=()=>{if(!it.name||confirm("Supprimer « "+it.name+" » ?")){D.items[id]={cat:it.cat,del:true,ts:now(),c:it.c};save();renderStock();}};
-  r.append(nm,q,x);return r;
+  const h=document.createElement("div");h.className="grip";h.textContent="⠿";h.title="Glisser pour déplacer";
+  h.onpointerdown=e=>startDrag(e,r,h);
+  r.dataset.id=id;
+  r.append(h,nm,q,x);return r;
+}
+function startDrag(e,r,h){
+  e.preventDefault();const g=$("items");
+  h.setPointerCapture(e.pointerId);r.classList.add("drag");
+  /* La ligne suit le doigt (transform) sans quitter le DOM, sinon le navigateur perd la capture du pointeur ; elle est déplacée au relâchement */
+  const x0=e.clientX,y0=e.clientY;let tgt=null;
+  const mv=ev=>{
+    r.style.transform="translate("+(ev.clientX-x0)+"px,"+(ev.clientY-y0)+"px)";
+    const o=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest(".row")).find(n=>n&&n!==r);
+    if(tgt)tgt.classList.remove("over");
+    tgt=o&&o!==r&&o.parentNode===g?o:null;
+    if(tgt)tgt.classList.add("over");
+  };
+  const up=()=>{
+    h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);
+    r.classList.remove("drag");r.style.transform="";
+    if(tgt){tgt.classList.remove("over");const kids=[...g.children];if(kids.indexOf(r)<kids.indexOf(tgt))tgt.after(r);else tgt.before(r);}
+    const ids=[...g.children].map(k=>k.dataset.id);
+    const cs=ids.map(i=>D.items[i].c||0).sort((a,b)=>a-b);
+    for(let i=1;i<cs.length;i++)if(cs[i]<=cs[i-1])cs[i]=cs[i-1]+1;
+    let ch=false;
+    ids.forEach((i,n)=>{const it=D.items[i];if(it.c!==cs[n]){it.c=cs[n];it.ts=now();ch=true;}});
+    if(ch){save();renderStock();}
+  };
+  h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up);
 }
 $("addItem").onclick=()=>{
   const id=uid();D.items[id]={cat:curCat,name:"",qty:0,ts:now(),c:now()};save();renderStock();
@@ -393,10 +427,10 @@ function cellHtml(k,span,ds){
   if(!(c.acts||[]).some(x=>x))return '<td class="info"'+attr+"><b>"+esc(c.cls)+"</b></td>";
   const cy=cycle();
   if(cy!==null&&!is6(c.cls))return '<td class="multi"'+attr+"><b>"+esc(c.cls)+"</b>"+periodsOf(cy).map(i=>{
-    const a=c.acts[i]||"",l=lieu(a,c.cls);
-    return '<i class="l-'+(l||"none")+'" title="'+(LIEUX[l]||"")+'">P'+(i+1)+" "+esc(a)+"</i>";}).join("")+"</td>";
-  const act=c.acts[is6(c.cls)?(cy??+$("selTri").value):+$("selPer").value]||"",l=lieu(act,c.cls);
-  return '<td class="l-'+(l||"none")+'"'+attr+"><b>"+esc(c.cls)+"</b><span>"+esc(act)+"</span>"+(l?"<em>"+(span<2&&{gym:"Gym",poly:"Polyv."}[l]||LIEUX[l])+"</em>":"")+"</td>";
+    const a=c.acts[i]||"",l=actLieu(c,i,a);
+    return '<i class="l-'+(l||"none")+'" title="'+(LIEUX[l]||"")+'">P'+(i+1)+" "+esc(stripLieu(a))+"</i>";}).join("")+"</td>";
+  const ai=is6(c.cls)?(cy??+$("selTri").value):+$("selPer").value,act=c.acts[ai]||"",l=actLieu(c,ai,act);
+  return '<td class="l-'+(l||"none")+'"'+attr+"><b>"+esc(c.cls)+"</b><span>"+esc(stripLieu(act))+"</span>"+(l?"<em>"+(span<2&&{gym:"Gym",poly:"Polyv."}[l]||LIEUX[l])+"</em>":"")+"</td>";
 }
 function renderPlan(){
   const sel=$("selDay").value,days=sel==="all"?[0,1,2,3,4]:[+sel],n=days.length*EDT().profs.length;
@@ -422,21 +456,38 @@ function renderPlan(){
     :$("selCyc").selectedOptions[0].text+" · 5e-4e-3e : périodes "+periodsOf(cy).map(i=>i+1).join(", ")+" · 6e : trimestre "+(cy+1));
 }
 let cellKey=null;
-function drawActInputs(vals){
+/* Le lieu est saisi à part (liste déroulante) : on l'enlève du libellé de l'activité pour ne pas l'afficher deux fois */
+const stripLieu=s=>String(s).replace(/\b(gym|poly|eps|tv|dh)\b/gi,"").replace(/\s{2,}/g," ").trim()||String(s).trim();
+const actLieu=(c,i,act)=>c&&c.lieux&&typeof c.lieux[i]==="string"?c.lieux[i]:lieu(act,c&&c.cls);
+const LIEU_OPTS=sel=>'<option value=""'+(sel===""?" selected":"")+">— Lieu —</option>"+Object.keys(LIEUX).map(k=>'<option value="'+k+'"'+(k===sel?" selected":"")+">"+LIEUX[k]+"</option>").join("");
+function drawActInputs(vals,lieux){
   const six=is6($("cellCls").value),lab=six?"Trimestre ":"Période ";
-  $("cellActs").innerHTML=Array.from({length:six?3:5},(_,i)=>"<label>"+lab+(i+1)+'</label><input type="text" value="'+esc(vals[i]||"")+'">').join("");
+  $("cellActs").innerHTML=Array.from({length:six?3:5},(_,i)=>{
+    const a=vals[i]||"",l=typeof(lieux||[])[i]==="string"?lieux[i]:lieu(a);
+    return "<label>"+lab+(i+1)+'</label><div class="actrow"><input type="text" value="'+esc(a)+'"><select aria-label="Lieu">'+LIEU_OPTS(l)+"</select></div>";
+  }).join("");
+  $("cellActs").querySelectorAll(".actrow").forEach(r=>{
+    const t=r.querySelector("input"),s=r.querySelector("select");
+    s.onchange=()=>{s.dataset.t=1;};
+    t.oninput=()=>{if(!s.dataset.t)s.value=lieu(t.value);};
+  });
 }
-const actValues=()=>[...$("cellActs").querySelectorAll("input")].map(i=>i.value.trim().replace(/,/g," "));
+const actValues=()=>[...$("cellActs").querySelectorAll(".actrow input")].map(i=>i.value.trim().replace(/,/g," "));
+const lieuValues=()=>[...$("cellActs").querySelectorAll(".actrow select")].map(s=>s.value);
+/* Libellé nettoyé + lieu choisi, tels qu'enregistrés */
+function actData(){const raw=actValues(),lx=lieuValues();return{acts:raw.map(a=>a?stripLieu(a):a),lieux:lx};}
 function openCell(k){
   cellKey=k;const c=getCell(k),[d,t,s,q]=k.split("|");
   $("cellTitle").textContent=DAYS[d]+" "+EDT().slots[s][0]+" — "+EDT().profs[t]+(q==="0"?"":" (Q"+q+")");
-  $("cellCls").value=c?c.cls:"";drawActInputs(c?c.acts||[]:[]);
+  const acts=c?c.acts||[]:[];
+  $("cellCls").value=c?c.cls:"";
+  drawActInputs(acts.map(stripLieu).map((a,i)=>acts[i]?a:""),acts.map((a,i)=>actLieu(c,i,a)));
   $("cellReset").style.display=EDT().cells[k]?"":"none";
   $("mCell").classList.add("on");
 }
 function setCell(v){D.cells[cellKey]=Object.assign(v,{b:EDT().ts});save();renderPlan();closeModals();}
-$("cellCls").onchange=()=>drawActInputs(actValues());
-$("cellOk").onclick=()=>{const cls=$("cellCls").value.trim();setCell(cls?{cls,acts:actValues(),ts:now()}:{del:true,ts:now()});};
+$("cellCls").onchange=()=>{const d=actData();drawActInputs(d.acts,d.lieux);};
+$("cellOk").onclick=()=>{const cls=$("cellCls").value.trim();setCell(cls?Object.assign({cls,ts:now()},actData()):{del:true,ts:now()});};
 $("cellClr").onclick=()=>setCell({del:true,ts:now()});
 $("cellReset").onclick=()=>setCell(Object.assign({},EDT().cells[cellKey],{ts:now()}));
 $("printBtn").onclick=()=>window.print();
