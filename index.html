@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>EPS - Fonctionnement et matériel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EPS Fonctionnement">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--pri:#1d4ed8;--pri2:#3b82f6;--bg:#f1f5f9;--card:#fff;--txt:#0f172a;--mut:#64748b;--line:#e2e8f0;--warn:#fff7ed;--warnb:#fdba74;--r:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;font-size:15px;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{background:linear-gradient(135deg,var(--pri),#1e40af);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px}
+header h1{font-size:1.05rem;margin:0;flex:1;font-weight:700;letter-spacing:.2px}
+.hbtn{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:20px;padding:6px 12px;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hbtn:active{background:rgba(255,255,255,.32)}
+.dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}
+.dot.ok{background:#93c5fd}.dot.err{background:#f87171}.dot.off{background:#fbbf24}.dot.busy{background:#c084fc}
+nav.main{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+nav.main button{flex:1;border:0;background:none;padding:10px 6px;font-size:.95rem;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav.main button.on{color:var(--pri);border-bottom-color:var(--pri)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0;flex-direction:column}
+.panel.on{display:flex}
+.rappel{margin:8px 10px 0;background:var(--warn);border:1px solid var(--warnb);border-radius:var(--r);padding:6px 12px;font-size:.88rem;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.rappel b{color:#c2410c}
+#rappelTxt{flex:1;display:flex;flex-wrap:wrap;gap:4px 16px}
+#rappelBtn{border:1px solid var(--warnb);background:#fff;color:#c2410c;border-radius:14px;padding:3px 10px;font-size:.8rem;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:thin;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:5px 12px;font-size:.85rem;cursor:pointer;white-space:nowrap;color:var(--txt)}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip small{opacity:.75;margin-left:4px}
+.scroll{flex:1;min-height:0;overflow:auto;padding:0 10px 10px}
+.bar{display:flex;align-items:center;gap:8px;padding:2px 10px 6px}
+.bar h2{margin:0;font-size:1rem;flex:1}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:.9rem;font-weight:600;cursor:pointer}
+.btn.sec{background:#e2e8f0;color:var(--txt)}
+.btn.dng{background:#dc2626}
+.btn:active{filter:brightness(.9)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px}
+.row{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 4px 3px 8px}
+.row input.nm{flex:1;min-width:0;border:0;font-size:.95rem;padding:7px 2px;background:transparent;color:var(--txt);outline:none}
+.row input.nm:focus{box-shadow:0 2px 0 var(--pri2)}
+.qty{display:flex;align-items:center;background:#f1f5f9;border-radius:8px}
+.qty button{border:0;background:none;width:30px;height:32px;font-size:1.1rem;color:var(--pri);cursor:pointer;font-weight:700}
+.qty input{width:44px;border:0;background:transparent;text-align:center;font-size:.98rem;font-weight:700;color:var(--txt);padding:6px 0;-moz-appearance:textfield;outline:none}
+.qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{-webkit-appearance:none}
+.row .x{border:0;background:none;color:#cbd5e1;font-size:1.2rem;width:28px;height:32px;cursor:pointer}
+.row .x:hover,.row .x:active{color:#dc2626}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+table.plan{width:100%;border-collapse:collapse;background:#fff;table-layout:fixed;height:100%}
+table.plan.week{min-width:1100px}
+table.plan col.time{width:44px}
+table.plan th,table.plan td{border:1px solid #cbd5e1;text-align:center;overflow:hidden;overflow-wrap:anywhere}
+table.plan th{background:#eff6ff;color:#1e40af;font-size:.72rem;padding:2px 1px;height:1px}
+table.plan th.day{background:var(--pri);color:#fff;font-size:.85rem;padding:4px}
+table.plan th.prof{font-size:.65rem;overflow-wrap:normal;letter-spacing:-.2px}
+table.plan th.time{height:auto;color:var(--txt)}
+table.plan [data-ds]{border-left:3px solid #0f172a}
+table.plan{border-right:3px solid #0f172a}
+table.plan td{padding:2px 1px;cursor:pointer;font-size:.72rem;line-height:1.2;vertical-align:middle}
+table.plan td b,table.plan td span,table.plan td em{display:block}
+table.plan td span{margin:3px 0;font-size:.8rem}
+table.plan td em{font-style:normal;font-weight:700;font-size:.66rem}
+table.plan td.free{background:#e2e8f0}
+table.plan td[data-chk]{outline:2px dashed #dc2626;outline-offset:-2px}
+.modal input[type=date]{flex:1;min-width:0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.yn{width:92px;font-size:.85rem;align-self:center}
+table.plan td i{display:block;font-style:normal;border-radius:4px;margin:2px 0;padding:1px}
+table.plan td.info{background:#fff}
+.l-gym{background:#fde68a}.l-eps{background:#bfdbfe}.l-plat{background:#fbcfe8}.l-cou{background:#fca5a5}.l-poly{background:#d8b4fe}.l-tv{background:#fdba74}.l-pisc{background:#1e40af;color:#fff}.l-ext{background:#d6c3b0}.l-none{background:#fff}.l-aprec{background:#fff;color:#b91c1c}
+.sels{flex-wrap:wrap}
+.sels select{font:inherit;font-weight:600;font-size:.88rem;padding:7px 8px;border:1px solid var(--pri);border-radius:10px;background:#fff;color:var(--txt);flex:1;min-width:150px;max-width:280px}
+.sels .btn{margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 6px;font-size:.72rem}
+.legend span{padding:1px 8px;border-radius:8px}
+.pdfbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
+.pdfbox iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:var(--r);background:#fff;min-height:300px}
+.modalbg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modalbg.on{display:flex}
+.modal{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 10px}
+.modal label{display:block;font-size:.82rem;color:var(--mut);margin:8px 0 3px}
+.modal input[type=text],.modal input[type=password],.modal textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;font-family:inherit}
+.modal .acts{display:flex;flex-wrap:wrap;gap:6px}
+.modal .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.help{font-size:.78rem;color:var(--mut);margin:4px 0}
+.prow{display:flex;gap:6px;margin-bottom:6px}
+.prow input{flex:1}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:20px;font-size:.88rem;display:none;z-index:99}
+@media(max-width:600px){header h1{font-size:.9rem}.hbtn span.l{display:none}.grid{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 landscape;margin:6mm}
+ body{display:block;background:#fff;height:auto}
+ header,nav.main,.bar,.chips,.rappel,#panel-stock,.pdfbox,#toast,.modalbg,#pl-sub{display:none!important}
+ #panel-edt,#panel-edt .scroll{display:block!important;overflow:visible!important;padding:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ table.plan,table.plan.week{height:calc(100vh - 20mm);min-width:0;width:100%}
+ table.plan td{font-size:7.5pt}
+ table.plan td span{font-size:8.5pt}
+ .legend{padding:0 0 2mm}
+ #printTitle{display:block!important}
+}
+#printTitle{display:none;font-weight:700;font-size:12pt;margin-bottom:2mm}
+</style>
+</head>
+<body>
+<header>
+  <h1>EPS - Fonctionnement et matériel</h1>
+  <button class="hbtn" id="syncBtn" title="Synchroniser"><span class="dot" id="syncDot"></span><span class="l" id="syncTxt">Sync</span></button>
+  <button class="hbtn" id="setBtn" title="Réglages">⚙<span class="l">Réglages</span></button>
+</header>
+<nav class="main">
+  <button id="t-stock" class="on">📦 Réserve matériel</button>
+  <button id="t-edt">🗓 Emploi du temps</button>
+</nav>
+<main>
+  <section class="panel on" id="panel-stock">
+    <div class="rappel"><b>RAPPEL</b><div id="rappelTxt"></div><button id="rappelBtn" title="Modifier le rappel">✎ Modifier</button></div>
+    <div class="chips" id="cats"></div>
+    <div class="bar"><h2 id="catTitle"></h2><button class="btn" id="addItem">+ Ajouter une ligne</button></div>
+    <div class="scroll"><div class="grid" id="items"></div></div>
+  </section>
+  <section class="panel" id="panel-edt">
+    <div class="chips" id="pl-sub">
+      <button class="chip on" id="s-inst">Utilisation des installations</button>
+      <button class="chip" id="s-pdf">Emploi du temps (PDF)</button>
+    </div>
+    <div id="v-inst" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="bar sels">
+        <select id="selPer" aria-label="Période (5e, 4e, 3e)" title="5e, 4e, 3e"></select>
+        <select id="selTri" aria-label="Trimestre (6e)" title="6e"></select>
+        <select id="selCyc" aria-label="Cycle" title="Cycle : les 5e-4e-3e affichent toutes les périodes du cycle"></select>
+        <select id="selDay" aria-label="Jour"></select>
+        <button class="btn sec" id="printBtn">🖨 PDF / Imprimer</button></div>
+      <div class="legend"><span class="l-gym">Gymnase</span><span class="l-eps">Salle EPS</span><span class="l-plat">Plateau</span><span class="l-cou">Couloir</span><span class="l-poly">Polyvalente</span><span class="l-tv">Salle TV</span><span class="l-pisc">Piscine</span><span class="l-ext">Extérieur</span><span class="l-aprec">Salle ? (à préciser)</span></div>
+      <div class="scroll"><div id="printTitle"></div><table class="plan" id="plan"></table></div>
+    </div>
+    <div id="v-pdf" class="pdfbox" style="display:none">
+      <div class="bar" style="padding:0"><h2 id="pdfName">Aucun fichier</h2>
+        <button class="btn" id="pdfImp">Importer un PDF</button>
+        <button class="btn sec" id="pdfUse" title="Relit ce PDF pour refaire le tableau des installations">Mettre à jour le tableau</button>
+        <button class="btn sec" id="pdfOpen">Ouvrir</button>
+        <button class="btn dng" id="pdfDel">Retirer</button></div>
+      <input type="file" id="pdfFile" accept="application/pdf" hidden>
+      <div class="help" id="pdfHelp">Le PDF est stocké sur cet appareil (non synchronisé).</div>
+      <iframe id="pdfFrame" title="Emploi du temps"></iframe>
+    </div>
+  </section>
+</main>
+
+<div class="modalbg" id="mCell"><div class="modal">
+  <h3 id="cellTitle"></h3>
+  <label>Classe (ou libellé seul, ex. AS Futsal)</label><input type="text" id="cellCls">
+  <div id="cellActs"></div>
+  <div class="help">Précisez la salle si besoin : « Danse poly », « Danse EPS », « Danse gym », « Lutte TV », « Biathlon gym », « HB dh » (dehors).</div>
+  <div class="foot"><button class="btn dng" id="cellClr">Vider</button><button class="btn sec" id="cellReset">Valeur d'origine</button><button class="btn sec" data-close>Annuler</button><button class="btn" id="cellOk">OK</button></div>
+</div></div>
+
+<div class="modalbg" id="mRap"><div class="modal">
+  <h3>Modifier le rappel</h3>
+  <label>Une information par ligne</label><textarea id="rapInput" rows="5"></textarea>
+  <div class="foot"><button class="btn sec" data-close>Annuler</button><button class="btn" id="rapOk">OK</button></div>
+</div></div>
+
+<div class="modalbg" id="mYear"><div class="modal">
+  <h3>Année scolaire</h3>
+  <label>Libellé</label><input type="text" id="yLabel" placeholder="2026-2027">
+  <label>Périodes (5e, 4e, 3e) : début et fin</label><div id="yPer"></div>
+  <label>Trimestres (6e) : début et fin — les cycles reprennent ces dates</label><div id="yTri"></div>
+  <div class="help">Le tableau des installations se met à jour en important le nouvel emploi du temps (onglet PDF).</div>
+  <div class="foot"><button class="btn dng" id="yEmpty">Vider le tableau</button><button class="btn sec" data-close>Annuler</button><button class="btn" id="yOk">Enregistrer</button></div>
+</div></div>
+
+<div class="modalbg" id="mSet"><div class="modal">
+  <h3>Réglages et synchronisation</h3>
+  <div style="margin:4px 0 8px"><button class="btn sec" id="yearBtn">📅 Année scolaire (périodes, trimestres)</button></div>
+  <div class="help" id="syncInfo"></div>
+  <label>Propriétaire GitHub</label><input type="text" id="sOwner" autocomplete="off" autocapitalize="off">
+  <label>Dépôt</label><input type="text" id="sRepo" autocomplete="off" autocapitalize="off">
+  <label>Branche</label><input type="text" id="sBranch" autocomplete="off" autocapitalize="off">
+  <label>Fichier de synchro</label><input type="text" id="sPath" autocomplete="off" autocapitalize="off">
+  <label>Jeton GitHub (fine-grained, limité au dépôt, enregistré sur cet appareil uniquement)</label><input type="password" id="sToken" autocomplete="off">
+  <div class="foot">
+    <button class="btn sec" id="expBtn">Exporter JSON</button>
+    <button class="btn sec" id="impBtn">Importer JSON</button>
+    <button class="btn sec" data-close>Fermer</button>
+    <button class="btn" id="sSave">Enregistrer et synchroniser</button>
+  </div>
+  <input type="file" id="impFile" accept="application/json,.json" hidden>
+</div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
+const LS="eps_data_v1", LSS="eps_settings_v1";
+const $=id=>document.getElementById(id);
+const now=()=>Date.now();
+const uid=()=>now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- Données ---------- */
+let D=load();
+function seed(d){
+  d.items=d.items||{};d.cells=d.cells||{};d.texts=d.texts||{};delete d.periods;
+  for(const k in d.cells)if(!/^\d\|/.test(k))delete d.cells[k]; // ancien tableau installations x périodes
+  if(!d.texts.rappel)d.texts.rappel={text:"Sports collectifs (Basket, VB, HB) : 13 ballons\nVortex : 26",ts:0};
+  return d;
+}
+function load(){try{return seed(JSON.parse(localStorage.getItem(LS))||{});}catch(e){return seed({});}}
+let S=(()=>{try{return Object.assign({owner:"",repo:"",branch:"main",path:"data/eps-sync.json",token:""},JSON.parse(localStorage.getItem(LSS))||{});}catch(e){return {owner:"",repo:"",branch:"main",path:"data/eps-sync.json",token:""};}})();
+let lastSync=localStorage.getItem("eps_lastsync")||"";
+function save(){localStorage.setItem(LS,JSON.stringify(D));scheduleSync();}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2500);}
+
+/* ---------- Onglets ---------- */
+let curCat=localStorage.getItem("eps_cat")||CATS[0];
+function showTab(t){
+  $("t-stock").classList.toggle("on",t==="stock");$("t-edt").classList.toggle("on",t==="edt");
+  $("panel-stock").classList.toggle("on",t==="stock");$("panel-edt").classList.toggle("on",t==="edt");
+  localStorage.setItem("eps_tab",t);
+}
+$("t-stock").onclick=()=>showTab("stock");$("t-edt").onclick=()=>showTab("edt");
+
+/* ---------- Réserve matériel ---------- */
+function catItems(c){return Object.entries(D.items).filter(([k,v])=>!v.del&&v.cat===c).sort((a,b)=>(a[1].c||0)-(b[1].c||0));}
+function renderCats(){
+  const box=$("cats");box.innerHTML="";
+  CATS.forEach(c=>{
+    const its=catItems(c),tot=its.reduce((s,[,v])=>s+(+v.qty||0),0);
+    const b=document.createElement("button");b.className="chip"+(c===curCat?" on":"");
+    b.innerHTML=c+"<small>"+(its.length?tot:"")+"</small>";
+    b.onclick=()=>{curCat=c;localStorage.setItem("eps_cat",c);renderStock();};
+    box.appendChild(b);
+  });
+}
+function renderStock(){
+  renderCats();
+  $("catTitle").textContent=curCat;
+  const g=$("items");g.innerHTML="";
+  const its=catItems(curCat);
+  if(!its.length){g.innerHTML='<div class="empty">Aucun matériel. Appuyez sur « + Ajouter une ligne ».</div>';g.style.display="block";return;}
+  g.style.display="";
+  its.forEach(([id,it])=>g.appendChild(rowEl(id,it)));
+}
+function rowEl(id,it){
+  const r=document.createElement("div");r.className="row";
+  const nm=document.createElement("input");nm.className="nm";nm.type="text";nm.value=it.name||"";nm.placeholder="Matériel";
+  nm.oninput=()=>{it.name=nm.value;it.ts=now();save();};
+  const q=document.createElement("div");q.className="qty";
+  const mi=document.createElement("button");mi.textContent="−";
+  const qi=document.createElement("input");qi.type="number";qi.inputMode="numeric";qi.min="0";qi.value=it.qty||0;
+  const pl=document.createElement("button");pl.textContent="+";
+  const setQ=v=>{v=Math.max(0,Math.floor(+v||0));it.qty=v;it.ts=now();qi.value=v;save();renderCats();};
+  mi.onclick=()=>setQ((+qi.value||0)-1);pl.onclick=()=>setQ((+qi.value||0)+1);
+  qi.onchange=()=>setQ(qi.value);qi.onfocus=()=>qi.select();
+  q.append(mi,qi,pl);
+  const x=document.createElement("button");x.className="x";x.textContent="×";x.title="Supprimer";
+  x.onclick=()=>{if(!it.name||confirm("Supprimer « "+it.name+" » ?")){D.items[id]={cat:it.cat,del:true,ts:now(),c:it.c};save();renderStock();}};
+  r.append(nm,q,x);return r;
+}
+$("addItem").onclick=()=>{
+  const id=uid();D.items[id]={cat:curCat,name:"",qty:0,ts:now(),c:now()};save();renderStock();
+  const ins=$("items").querySelectorAll("input.nm");const l=ins[ins.length-1];if(l){l.focus();l.scrollIntoView({block:"center"});}
+};
+
+/* ---------- Rappel ---------- */
+function renderRappel(){
+  const l=D.texts.rappel.text.split("\n").filter(x=>x.trim());
+  $("rappelTxt").innerHTML=l.map(x=>"<span>"+esc(x)+"</span>").join("");
+}
+$("rappelBtn").onclick=()=>{$("rapInput").value=D.texts.rappel.text;$("mRap").classList.add("on");$("rapInput").focus();};
+$("rapOk").onclick=()=>{D.texts.rappel={text:$("rapInput").value.trim(),ts:now()};save();renderRappel();closeModals();};
+
+/* ---------- Emploi du temps : installations ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi"];
+const DEF_PROFS=["Gouttetoquet","Crozier","Joud","Mekraldi"];
+const DEF_SLOTS=[["7h55","9h50"],["10h05","11h55"],["12h05","13h45"],["13h55","15h50"],["16h","17h30"]];
+const DEF_PER=[["2026-09-01","2026-10-16"],["2026-11-02","2026-12-18"],["2027-01-04","2027-02-12"],["2027-03-01","2027-04-09"],["2027-04-26","2027-06-25"]];
+const DEF_TRI=[["2026-09-01","2026-12-04"],["2026-12-07","2027-03-26"],["2027-03-30","2027-07-02"]];
+/* Emploi du temps du 09-09-2026. Clé : jour|prof|créneau|quinzaine (0 = Q1 et Q2).
+   Activités : périodes 1 à 5 (5e, 4e, 3e) ou trimestres 1 à 3 (6e). */
+const DEF_BASE={};
+const put=(k,cls,acts)=>{DEF_BASE[k]={cls,acts:acts?acts.split(","):[]};};
+const A3="Ult,VB,Acro,Bad,Ep co", A4="TT,Acro,VB,Haies,Ult";
+/* Lundi */
+put("0|3|0|2","5è4","Relais,Da EPS,Bad,Lutte,HB");
+put("0|1|1|0","3è3 TKW",A3);
+put("0|2|1|0","5ème3 TKW","Relais,Danse poly,Lutte TV,HB dh,Bad");
+put("0|3|1|1","4è2 NAT",A4);
+put("0|3|1|2","4è1","TT,Acro,VB,Haies,Ult dh");
+put("0|1|2|0","AS Sport partagé");put("0|2|2|0","AS Sport partagé");
+put("0|1|3|0","6ème2 NAT","Nat. NN,Nat. NN,Rugby");
+put("0|2|3|0","6ème1","Nat. Fort,Nat. Fort,Rugby");
+put("0|3|3|0","Nat. Moyen · Rugby 14h-15h");
+put("0|3|4|0","SS NAT");
+/* Mardi */
+put("1|1|0|0","6ème3 TKW","Biathlon gym,Danse poly,Lutte");
+put("1|1|1|1","4è3 TKW",A4);
+put("1|1|1|2","4è4",A4);
+put("1|3|1|0","5ème1","HB,Danse poly,Lutte,Bad,Relais");
+put("1|1|2|0","SS TKW salle poly (jusqu'au 16/10)");
+put("1|3|2|0","AS Futsal Min");
+put("1|0|3|0","6ème4","Biathlon,Danse poly,Lutte");
+put("1|3|3|0","4è2 NAT",A4);
+/* Mercredi */
+put("2|1|0|0","6ème2 NAT","Biathlon,Danse poly,Lutte");
+put("2|2|0|0","3è2 NAT",A3);
+put("2|3|0|0","4è1",A4);
+put("2|1|1|0","4ème4",A4);
+put("2|2|1|0","6ème1","Biathlon,Danse poly,Lutte");
+put("2|3|1|0","3ème1",A3);
+put("2|1|2|0","AS Futsal Benj 12h45-14h");
+put("2|2|2|0","AS Fitness 12h45-14h");
+put("2|3|2|0","AS Natation 12h50-14h15");
+/* Jeudi */
+put("3|3|0|0","5ème4","Relais,Danse,Bad,Lutte TV,HB");
+put("3|2|1|0","5è2 NAT","Relais,Danse EPS,Bad,Lutte,HB");
+put("3|3|1|1","5è1","HB,Da poly,Lutte,Bad,Relais");
+put("3|3|1|2","3è1",A3);
+put("3|1|2|0","SS TKW salle poly (jusqu'au 16/10)");
+put("3|2|3|1","3è4",A3);
+put("3|2|3|2","3è2 NAT",A3);
+/* Vendredi */
+put("4|1|0|2","3è3",A3);
+put("4|2|0|1","5è3 TKW","Relais,Danse,Lutte TV,HB,Bad");
+put("4|2|0|2","5è2 NAT","Relais,Danse,Bad,Lutte TV,HB");
+put("4|1|1|0","4ème3 TKW",A4);
+put("4|2|1|0","3ème4",A3);
+put("4|0|3|0","6ème4","Nat Moyen,Nat Moyen,Rugby");
+put("4|1|3|0","6ème3 TKW","Nat. NN,Nat. NN,Rugby");
+put("4|2|3|0","Nat. Fort · Rugby 14h-15h");
+put("4|2|4|0","SS NAT");
+
+const LIEUX={gym:"Gymnase",eps:"Salle EPS",plat:"Plateau",cou:"Couloir",poly:"Polyvalente",tv:"Salle TV",pisc:"Piscine",ext:"Extérieur",aprec:"Salle ?"};
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function lieu(act,cls){
+  const a=norm(act);
+  if(/\bnat/.test(a))return "pisc";
+  if(/\btv\b/.test(a))return "tv";
+  if(/poly/.test(a))return "poly";
+  if(/\bgym/.test(a))return "gym";
+  if(/\bdh\b|rugby/.test(a))return "ext";
+  if(/\beps\b/.test(a))return "eps";
+  if(/lutte/.test(a))return "eps"; // Salle TV seulement si « TV » est noté
+  if(/danse|^da\b/.test(a))return "aprec"; // gym, EPS ou poly : seulement si précisé (traité plus haut)
+  if(/acro|\btt\b|tennis de table/.test(a))return "eps";
+  if(/biathlon|ep ?co|combin/.test(a))return "plat";
+  if(/haies|relais/.test(a))return "cou";
+  if(/\bbad|\bvb\b|volley|\bult|\bhb\b|hand/.test(a))return "gym";
+  return "";
+}
+const is6=cls=>/^\s*6/.test(cls);
+/* Emploi du temps de référence : celui importé depuis le PDF (D.texts.edt), sinon celui de 2026-2027.
+   Une modification manuelle (D.cells) n'est valable que pour le tableau pour lequel elle a été faite (champ b). */
+const EDT=()=>D.texts.edt||{name:"EPS 2026-2027",profs:DEF_PROFS,slots:DEF_SLOTS,cells:DEF_BASE,ts:0};
+const YEAR=()=>D.texts.annee||{label:"2026-2027",per:DEF_PER,tri:DEF_TRI,ts:0};
+function getCell(k){const o=D.cells[k];if(o&&(o.b||0)===EDT().ts)return o.del?null:o;return EDT().cells[k]||null;}
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fr=s=>s.slice(8)+"/"+s.slice(5,7);
+/* Menus Période / Trimestre / Cycle (mêmes dates que les trimestres) : recalculés à chaque changement d'année scolaire */
+function fillSelects(auto){
+  const today=iso(new Date());
+  const fill=(sel,list,label,none)=>{
+    const old=sel.value;
+    sel.innerHTML=(none?'<option value="">'+none+"</option>":"")+list.map((p,i)=>'<option value="'+i+'">'+label+" "+(i+1)+" ("+fr(p[0])+" – "+fr(p[1])+")</option>").join("");
+    if(!auto&&old!==""&&+old<list.length)sel.value=old;
+    else if(none)sel.value="";
+    else{const i=list.findIndex(p=>p[1]>=today);sel.value=i<0?list.length-1:i;}
+  };
+  fill($("selPer"),YEAR().per,"Période");fill($("selTri"),YEAR().tri,"Trimestre");fill($("selCyc"),YEAR().tri,"Cycle","Cycle : aucun");
+}
+function initSelects(){
+  fillSelects(true);
+  $("selDay").innerHTML='<option value="all">Toute la semaine</option>'+DAYS.map((d,i)=>'<option value="'+i+'">'+d+"</option>").join("");
+  const wd=new Date().getDay()-1;
+  $("selDay").value=innerWidth<900?String(wd>=0&&wd<5?wd:0):"all";
+  $("selPer").onchange=$("selTri").onchange=$("selCyc").onchange=$("selDay").onchange=renderPlan;
+}
+/* Cycle choisi (0 à 2) ou null ; périodes (5e-4e-3e) qui ont des semaines dans ce cycle */
+const cycle=()=>$("selCyc").value===""?null:+$("selCyc").value;
+const periodsOf=c=>YEAR().per.map((p,i)=>i).filter(i=>YEAR().per[i][0]<=YEAR().tri[c][1]&&YEAR().per[i][1]>=YEAR().tri[c][0]);
+function cellHtml(k,span,ds){
+  const c=getCell(k);let attr=' data-k="'+k+'"'+(span>1?' colspan="'+span+'"':"")+(ds?' data-ds':"");
+  if(!c)return '<td class="free"'+attr+"></td>";
+  if((EDT().warns||[]).includes(k)&&!D.cells[k])attr+=" data-chk"; // lecture du PDF à vérifier
+  if(!(c.acts||[]).some(x=>x))return '<td class="info"'+attr+"><b>"+esc(c.cls)+"</b></td>";
+  const cy=cycle();
+  if(cy!==null&&!is6(c.cls))return '<td class="multi"'+attr+"><b>"+esc(c.cls)+"</b>"+periodsOf(cy).map(i=>{
+    const a=c.acts[i]||"",l=lieu(a,c.cls);
+    return '<i class="l-'+(l||"none")+'" title="'+(LIEUX[l]||"")+'">P'+(i+1)+" "+esc(a)+"</i>";}).join("")+"</td>";
+  const act=c.acts[is6(c.cls)?(cy??+$("selTri").value):+$("selPer").value]||"",l=lieu(act,c.cls);
+  return '<td class="l-'+(l||"none")+'"'+attr+"><b>"+esc(c.cls)+"</b><span>"+esc(act)+"</span>"+(l?"<em>"+(span<2&&{gym:"Gym",poly:"Polyv."}[l]||LIEUX[l])+"</em>":"")+"</td>";
+}
+function renderPlan(){
+  const sel=$("selDay").value,days=sel==="all"?[0,1,2,3,4]:[+sel],n=days.length*EDT().profs.length;
+  let h='<colgroup><col class="time">'+"<col>".repeat(n*2)+"</colgroup>";
+  h+='<tr><th rowspan="3">Heure</th>'+days.map(d=>'<th class="day" data-ds colspan="'+EDT().profs.length*2+'">'+DAYS[d]+"</th>").join("")+"</tr><tr>";
+  days.forEach(()=>EDT().profs.forEach((p,t)=>h+='<th class="prof"'+(t===0?" data-ds":"")+' colspan="2">'+p+"</th>"));
+  h+="</tr><tr>"+days.map(()=>EDT().profs.map((p,t)=>'<th class="q"'+(t===0?" data-ds":"")+'>Q1</th><th class="q">Q2</th>').join("")).join("")+"</tr>";
+  EDT().slots.forEach((s,si)=>{
+    h+='<tr><th class="time">'+s[0]+"<br><br>"+s[1]+"</th>";
+    days.forEach(d=>EDT().profs.forEach((p,t)=>{
+      const k=d+"|"+t+"|"+si+"|";
+      if(getCell(k+1)||getCell(k+2))h+=cellHtml(k+1,1,t===0)+cellHtml(k+2,1);
+      else h+=cellHtml(k+0,2,t===0);
+    }));
+    h+="</tr>";
+  });
+  const tb=$("plan");tb.innerHTML=h;tb.classList.toggle("week",days.length>1);
+  tb.querySelectorAll("td[data-k]").forEach(td=>td.onclick=()=>openCell(td.dataset.k));
+  const cy=cycle(); // en mode cycle, Période et Trimestre sont ignorés (les 6e suivent le cycle)
+  $("selPer").disabled=$("selTri").disabled=cy!==null;
+  $("printTitle").textContent="EPS - Utilisation des installations · "+(cy===null
+    ?$("selPer").selectedOptions[0].text+" (5e-4e-3e) · "+$("selTri").selectedOptions[0].text+" (6e)"
+    :$("selCyc").selectedOptions[0].text+" · 5e-4e-3e : périodes "+periodsOf(cy).map(i=>i+1).join(", ")+" · 6e : trimestre "+(cy+1));
+}
+let cellKey=null;
+function drawActInputs(vals){
+  const six=is6($("cellCls").value),lab=six?"Trimestre ":"Période ";
+  $("cellActs").innerHTML=Array.from({length:six?3:5},(_,i)=>"<label>"+lab+(i+1)+'</label><input type="text" value="'+esc(vals[i]||"")+'">').join("");
+}
+const actValues=()=>[...$("cellActs").querySelectorAll("input")].map(i=>i.value.trim().replace(/,/g," "));
+function openCell(k){
+  cellKey=k;const c=getCell(k),[d,t,s,q]=k.split("|");
+  $("cellTitle").textContent=DAYS[d]+" "+EDT().slots[s][0]+" — "+EDT().profs[t]+(q==="0"?"":" (Q"+q+")");
+  $("cellCls").value=c?c.cls:"";drawActInputs(c?c.acts||[]:[]);
+  $("cellReset").style.display=EDT().cells[k]?"":"none";
+  $("mCell").classList.add("on");
+}
+function setCell(v){D.cells[cellKey]=Object.assign(v,{b:EDT().ts});save();renderPlan();closeModals();}
+$("cellCls").onchange=()=>drawActInputs(actValues());
+$("cellOk").onclick=()=>{const cls=$("cellCls").value.trim();setCell(cls?{cls,acts:actValues(),ts:now()}:{del:true,ts:now()});};
+$("cellClr").onclick=()=>setCell({del:true,ts:now()});
+$("cellReset").onclick=()=>setCell(Object.assign({},EDT().cells[cellKey],{ts:now()}));
+$("printBtn").onclick=()=>window.print();
+
+/* ---------- Emploi du temps : PDF ---------- */
+function showSub(s){
+  $("s-inst").classList.toggle("on",s==="inst");$("s-pdf").classList.toggle("on",s==="pdf");
+  $("v-inst").style.display=s==="inst"?"flex":"none";$("v-pdf").style.display=s==="pdf"?"flex":"none";
+  if(s==="pdf")renderPdf();
+}
+$("s-inst").onclick=()=>showSub("inst");$("s-pdf").onclick=()=>showSub("pdf");
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("eps-db",1);r.onupgradeneeded=()=>r.result.createObjectStore("files");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbOp(mode,fn){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction("files",mode);const rq=fn(tx.objectStore("files"));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error);});}
+let pdfUrl=null;
+const isAndroid=/Android/i.test(navigator.userAgent);
+async function renderPdf(){
+  let f=null;try{f=await idbOp("readonly",s=>s.get("edt"));}catch(e){}
+  if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null;}
+  const fr=$("pdfFrame");
+  if(f&&f.blob){pdfUrl=URL.createObjectURL(f.blob);$("pdfName").textContent=f.name;
+    if(isAndroid){fr.style.display="none";$("pdfHelp").textContent="Appuyez sur « Ouvrir » pour afficher le PDF (stocké sur cet appareil, non synchronisé).";}
+    else{fr.style.display="";fr.src=pdfUrl;}
+  }else{$("pdfName").textContent="Aucun fichier";fr.removeAttribute("src");fr.style.display="none";$("pdfHelp").textContent="Importez le PDF de l'emploi du temps actuel. Il est stocké sur cet appareil (non synchronisé).";}
+  $("pdfOpen").style.display=$("pdfDel").style.display=$("pdfUse").style.display=pdfUrl?"":"none";
+}
+$("pdfImp").onclick=()=>$("pdfFile").click();
+/* Lit le PDF et remplace le tableau d'utilisation des installations (après confirmation) */
+async function applyPdf(blob,name){
+  try{
+    toast("Lecture du PDF…");
+    const r=await parseEdtPdf(await blob.arrayBuffer()),n=Object.keys(r.cells).length;
+    if(n<5)throw new Error("Presque rien n'a été reconnu dans ce PDF");
+    if(!confirm("Tableau reconnu : "+r.profs.join(", ")+" · "+r.slots.length+" créneaux · "+n+" cases"+(r.warns.length?" ("+r.warns.length+" à vérifier, entourées en rouge)":"")+".\n\nRemplacer le tableau d'utilisation des installations ? Les corrections manuelles faites sur l'ancien tableau seront abandonnées."))return;
+    D.texts.edt={name:name||"PDF",profs:r.profs,slots:r.slots,cells:r.cells,warns:r.warns,ts:now()};
+    save();renderPlan();toast("Tableau mis à jour depuis le PDF");showSub("inst");
+  }catch(e){toast(e.message||"Lecture du PDF impossible");}
+}
+$("pdfFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{await idbOp("readwrite",s=>s.put({name:f.name,blob:f,ts:now()},"edt"));}catch(x){toast("Échec de l'import");}
+  e.target.value="";await renderPdf();await applyPdf(f,f.name);};
+$("pdfUse").onclick=async()=>{let f=null;try{f=await idbOp("readonly",s=>s.get("edt"));}catch(e){}if(f&&f.blob)applyPdf(f.blob,f.name);};
+$("pdfOpen").onclick=()=>{if(pdfUrl)window.open(pdfUrl,"_blank");};
+$("pdfDel").onclick=async()=>{if(confirm("Retirer le PDF de cet appareil ?")){await idbOp("readwrite",s=>s.delete("edt"));renderPdf();}};
+
+/* ---------- Lecture du PDF de l'emploi du temps (pdf.js intégré dans lib/) ---------- */
+let pdfLibP=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;
+  s.onerror=()=>rej(new Error("Bibliothèque PDF introuvable : ouvrez l'application une fois en ligne"));document.head.appendChild(s);});}
+// le script « worker » est chargé dans la page : pdf.js s'en sert sans créer de Worker (fonctionne hors connexion et en file://)
+function loadPdfJs(){return pdfLibP||(pdfLibP=loadScript("lib/pdf.min.js").then(()=>loadScript("lib/pdf.worker.min.js")).then(()=>window.pdfjsLib).catch(e=>{pdfLibP=null;throw e;}));}
+async function parseEdtPdf(buf){
+  const lib=await loadPdfJs();
+  const pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise;
+  const tc=await (await pdf.getPage(1)).getTextContent();
+  return parseEdtItems(tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width})));
+}
+/* Principe : la ligne Q1/Q2 donne les colonnes, les horaires de gauche donnent les créneaux, les noms au-dessus donnent les professeurs.
+   Chaque ligne de texte est rattachée à sa case d'après sa position ; la 1re ligne est la classe, les suivantes sont les activités. */
+function parseEdtItems(items){
+  const fail=m=>{throw new Error(m);};
+  const rows={};items.filter(i=>/^Q[12]$/.test(i.s)).forEach(i=>{const r=Math.round(i.y);(rows[r]=rows[r]||[]).push(i);});
+  const qr=Object.values(rows).sort((a,b)=>b.length-a.length)[0];
+  if(!qr||qr.length<10||qr.length%10)fail("Colonnes Q1/Q2 non reconnues : ce PDF n'a pas la même mise en page");
+  qr.sort((a,b)=>a.x-b.x);
+  const qc=qr.map(i=>i.x+i.w/2),yQ=qr[0].y,ntp=qr.length/10,w=(qc[qc.length-1]-qc[0])/(qc.length-1);
+  const pc=[];for(let k=0;k<qc.length/2;k++)pc.push((qc[2*k]+qc[2*k+1])/2);
+  const nearest=cx=>{let k=0;pc.forEach((p,j)=>{if(Math.abs(p-cx)<Math.abs(pc[k]-cx))k=j;});return k;};
+  // professeurs (jour 1)
+  const dayY=items.filter(i=>/^(LUNDI|MARDI|MERCREDI|JEUDI|VENDREDI)$/i.test(i.s)).map(i=>i.y);
+  const yTop=dayY.length?Math.min(...dayY)-2:yQ+35,nm=[];
+  items.filter(i=>i.y>yQ+3&&i.y<yTop).forEach(i=>{const k=nearest(i.x+i.w/2);(nm[k]=nm[k]||[]).push(i);});
+  const titre=s=>s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  const profs=[];for(let t=0;t<ntp;t++){const l=(nm[t]||[]).sort((a,b)=>b.y-a.y).reduce((s,i)=>s+(s&&!s.endsWith("-")?" ":"")+i.s,"");profs.push(l?titre(l):"Prof "+(t+1));}
+  // créneaux horaires
+  const tl=items.filter(i=>/^\d{1,2}h(\d\d)?$/.test(i.s)&&i.y<yQ&&i.x+i.w/2<qc[0]-w/2).sort((a,b)=>b.y-a.y);
+  if(tl.length<2||tl.length%2)fail("Horaires non reconnus");
+  const slots=[],ys=[],ye=[];for(let i=0;i<tl.length;i+=2){slots.push([tl[i].s,tl[i+1].s]);ys.push(tl[i].y);ye.push(tl[i+1].y);}
+  const slotOf=y=>{if(y>ys[0]+7||y<ye[ye.length-1]-8)return -1;for(let i=ys.length-1;i>0;i--)if(y<=ys[i]+7)return i;return 0;};
+  // textes de la grille, par créneau
+  const x0=qc[0]-w/2,x1=qc[qc.length-1]+w/2,per={};
+  items.forEach(i=>{const cx=i.x+i.w/2;if(cx<x0||cx>x1)return;const s=slotOf(i.y);if(s>=0)(per[s]=per[s]||[]).push(i);});
+  const raw={};
+  Object.entries(per).forEach(([s,its])=>{
+    its.sort((a,b)=>Math.round(b.y)-Math.round(a.y)||a.x-b.x);
+    const lines=[];
+    its.forEach(i=>{const l=lines.find(l=>Math.abs(l.y-i.y)<1&&i.x-l.x1<3.2&&i.x-l.x1>-3);
+      if(l){l.t+=" "+i.s;l.x1=Math.max(l.x1,i.x+i.w);}else lines.push({y:i.y,x0:i.x,x1:i.x+i.w,t:i.s});});
+    lines.forEach(l=>{
+      const cx=(l.x0+l.x1)/2,k=nearest(cx),o=(cx-pc[k])/w;
+      const tg=Math.abs(o)>0.75?[[k,0],[k+(o<0?-1:1),0]]:[[k,Math.abs(o)<0.3?0:(o<0?1:2)]]; // >0,75 : case sur 2 professeurs
+      tg.forEach(([kk,q])=>{if(kk<0||kk>=pc.length)return;(raw[Math.floor(kk/ntp)+"|"+(kk%ntp)+"|"+s+"|"+q]=raw[Math.floor(kk/ntp)+"|"+(kk%ntp)+"|"+s+"|"+q]||[]).push(l);});
+    });
+  });
+  const warns=[],cells={};
+  Object.keys(raw).forEach(key=>{
+    const p=key.split("|");
+    if(p[3]==="0"&&(raw[p[0]+"|"+p[1]+"|"+p[2]+"|1"]||raw[p[0]+"|"+p[1]+"|"+p[2]+"|2"])){warns.push(key);return;}
+    const lines=raw[key].sort((a,b)=>b.y-a.y).map(l=>l.t).filter(t=>!/AED|pension/i.test(t));
+    if(!lines.length)return;
+    if(/^[3-6]\s*(?:è|é|e|ème|eme)\s*\d/i.test(lines[0])){
+      let cls=lines[0],i=1;while(i<lines.length&&/^(NAT|TKW)$/i.test(lines[i]))cls+=" "+lines[i++];
+      const acts=[];lines.slice(i).forEach(t=>{if(acts.length&&/^(eps|poly|tv|gym\.?|dh)$/i.test(t))acts[acts.length-1]+=" "+t.replace(/\.$/,"");else acts.push(t.replace(/\.$/,""));});
+      if(acts.length!==(is6(cls)?3:5))warns.push(key);
+      cells[key]={cls,acts};
+    }else cells[key]={cls:lines.join(" "),acts:[]};
+  });
+  return {profs,slots,cells,warns};
+}
+
+/* ---------- Modales ---------- */
+function closeModals(){document.querySelectorAll(".modalbg").forEach(m=>m.classList.remove("on"));}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeModals);
+document.querySelectorAll(".modalbg").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModals();}));
+
+/* ---------- Année scolaire ---------- */
+function openYear(){
+  const row=(n,p)=>'<div class="prow"><span class="yn">'+n+'</span><input type="date" class="yd" value="'+p[0]+'"><input type="date" class="yd" value="'+p[1]+'"></div>';
+  $("yLabel").value=YEAR().label;
+  $("yPer").innerHTML=YEAR().per.map((p,i)=>row("Période "+(i+1),p)).join("");
+  $("yTri").innerHTML=YEAR().tri.map((p,i)=>row("Trimestre "+(i+1),p)).join("");
+  $("mYear").classList.add("on");
+}
+$("yearBtn").onclick=()=>{closeModals();openYear();};
+$("yOk").onclick=()=>{
+  const v=[...document.querySelectorAll("#mYear input.yd")].map(i=>i.value),pairs=[];
+  for(let i=0;i<v.length;i+=2)pairs.push([v[i],v[i+1]]);
+  if(pairs.some(p=>!p[0]||!p[1]||p[1]<p[0]))return toast("Dates incomplètes ou fin avant début");
+  D.texts.annee={label:$("yLabel").value.trim()||"Année scolaire",per:pairs.slice(0,5),tri:pairs.slice(5),ts:now()};
+  save();fillSelects(true);renderPlan();closeModals();toast("Année scolaire enregistrée");
+};
+$("yEmpty").onclick=()=>{
+  if(!confirm("Vider le tableau d'utilisation des installations ? (la grille jours / professeurs / créneaux est conservée)"))return;
+  D.texts.edt={name:"Tableau vide",profs:EDT().profs,slots:EDT().slots,cells:{},ts:now()};
+  save();renderPlan();closeModals();
+};
+
+/* ---------- Réglages / export / import ---------- */
+function openSettings(){
+  $("sOwner").value=S.owner;$("sRepo").value=S.repo;$("sBranch").value=S.branch;$("sPath").value=S.path;$("sToken").value=S.token;
+  $("syncInfo").textContent="Synchro facultative via un fichier JSON dans votre dépôt GitHub (GitHub Pages). Dernière synchro : "+(lastSync?new Date(lastSync).toLocaleString("fr-FR"):"jamais")+". Rappel : la lecture du JSON reste publique.";
+  $("mSet").classList.add("on");
+}
+$("setBtn").onclick=openSettings;
+$("sSave").onclick=()=>{
+  S={owner:$("sOwner").value.trim(),repo:$("sRepo").value.trim(),branch:$("sBranch").value.trim()||"main",path:$("sPath").value.trim()||"data/eps-sync.json",token:$("sToken").value.trim()};
+  localStorage.setItem(LSS,JSON.stringify(S));closeModals();sync(true);
+};
+$("expBtn").onclick=()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));
+  a.download="eps-fonctionnement-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("impBtn").onclick=()=>$("impFile").click();
+$("impFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const r=JSON.parse(await f.text());if(!r||typeof r!=="object"||!r.items)throw 0;merge(D,r);save();renderAll();toast("Import fusionné");}
+  catch(x){toast("Fichier JSON invalide");}e.target.value="";};
+
+/* ---------- Synchronisation GitHub ---------- */
+function mergeMap(a,b){let ch=false;for(const k in (b||{})){if(!a[k]||(b[k].ts||0)>(a[k].ts||0)){a[k]=b[k];ch=true;}}return ch;}
+function merge(a,b){const x=mergeMap(a.items,b.items),y=mergeMap(a.cells,b.cells),w=mergeMap(a.texts,b.texts);return x||y||w;}
+function hasData(d){return !!(d&&((d.items&&Object.keys(d.items).length)||(d.cells&&Object.keys(d.cells).length)||(d.texts&&d.texts.rappel&&d.texts.rappel.ts>0)));}
+function b64enc(s){const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b);}
+function b64dec(s){const b=atob(s.replace(/\s/g,""));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u);}
+function setStatus(k,t){$("syncDot").className="dot "+k;$("syncTxt").textContent=t;}
+let syncing=false,timer=null;
+function scheduleSync(){clearTimeout(timer);timer=setTimeout(()=>sync(false),3000);}
+function api(){return "https://api.github.com/repos/"+encodeURIComponent(S.owner)+"/"+encodeURIComponent(S.repo)+"/contents/"+S.path.split("/").map(encodeURIComponent).join("/");}
+function hdr(){const h={"Accept":"application/vnd.github+json"};if(S.token)h.Authorization="Bearer "+S.token;return h;}
+function idleStatus(){
+  if(!S.owner||!S.repo)return setStatus("","Local");
+  if(!navigator.onLine)return setStatus("off","Hors ligne");
+  setStatus("ok",lastSync?"Synchronisé "+new Date(lastSync).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"Prêt");
+}
+async function sync(manual){
+  if(!S.owner||!S.repo){if(manual)toast("Configurez la synchro dans Réglages");return idleStatus();}
+  if(!navigator.onLine){setStatus("off","Hors ligne");return;}
+  if(syncing)return;syncing=true;setStatus("busy","Synchro…");
+  try{
+    for(let essai=0;essai<4;essai++){
+      const r=await fetch(api()+"?ref="+encodeURIComponent(S.branch)+"&t="+now(),{headers:hdr(),cache:"no-store"});
+      let sha=null,remote=null;
+      if(r.status===404){remote=null;}
+      else if(r.ok){
+        const j=await r.json();sha=j.sha;
+        try{remote=JSON.parse(b64dec(j.content||""));}catch(e){remote=null;}
+        // Garde-fou : réponse vide/illisible alors que l'appareil a des données -> erreur, jamais une suppression
+        if((!remote||!hasData(remote))&&hasData(D))throw new Error("Réponse serveur vide ou illisible : données locales conservées");
+      }else throw new Error("GitHub "+r.status);
+      const before=JSON.stringify(D);
+      if(remote)merge(D,remote);
+      if(JSON.stringify(D)!==before){localStorage.setItem(LS,JSON.stringify(D));renderAll();}
+      const out=JSON.stringify({v:1,items:D.items,cells:D.cells,texts:D.texts},null,1);
+      const same=remote&&JSON.stringify({v:1,items:remote.items||{},cells:remote.cells||{},texts:remote.texts||{}},null,1)===out;
+      if(same||!S.token){if(!same&&!S.token){setStatus("err","Jeton manquant");syncing=false;return;}break;}
+      const p=await fetch(api(),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},hdr()),
+        body:JSON.stringify({message:"Synchro EPS",content:b64enc(out),branch:S.branch,sha:sha||undefined})});
+      if(p.ok)break;
+      if((p.status===409||p.status===422)&&essai<3)continue; // conflit SHA : relire, fusionner, réessayer
+      throw new Error("Écriture refusée ("+p.status+")");
+    }
+    lastSync=new Date().toISOString();localStorage.setItem("eps_lastsync",lastSync);idleStatus();
+  }catch(e){setStatus("err","Erreur synchro");if(manual)toast(e.message||"Erreur de synchro");clearTimeout(timer);timer=setTimeout(()=>sync(false),60000);}
+  syncing=false;
+}
+$("syncBtn").onclick=()=>sync(true);
+addEventListener("online",()=>sync(false));
+addEventListener("offline",idleStatus);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync(false);});
+
+/* ---------- Démarrage ---------- */
+function renderAll(){fillSelects(false);renderRappel();renderStock();renderPlan();}
+showTab(localStorage.getItem("eps_tab")||"stock");
+initSelects();renderAll();idleStatus();showSub("inst");
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+sync(false);
+</script>
+</body>
+</html>
