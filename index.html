@@ -199,7 +199,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
-const APP_VERSION="v17"; // à garder identique à VERSION de sw.js (eps-vNN)
+const APP_VERSION="v18"; // à garder identique à VERSION de sw.js (eps-vNN)
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 const now=()=>Date.now();
@@ -634,16 +634,16 @@ function idleStatus(){
    Le contenu n'est jamais gardé dans D : il est rangé dans IndexedDB. */
 const b64FromBlob=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
 const blobFromB64=(s,t)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:t});};
-let pdfInfo="",pdfHave=0;
+let pdfInfo="",pdfHave=0,pdfSent=false;
 const pdfLocal=async()=>{try{return await idbOp("readonly",s=>s.get("edt"));}catch(e){return null;}};
 const pdfVisible=()=>$("v-pdf").style.display!=="none";
 async function pdfOut(){ // données à envoyer (avec le PDF s'il n'est pas encore sur le Drive)
   const loc=await pdfLocal();
   if(!D.texts.edtpdf&&loc){D.texts.edtpdf={name:loc.name,ts:loc.ts};localStorage.setItem(LS,JSON.stringify(D));} // PDF importé avant la synchro
-  pdfHave=loc?loc.ts:0;
+  pdfHave=loc?loc.ts:0;pdfSent=false;
   const m=D.texts.edtpdf,t=Object.assign({},D.texts);
   if(m&&!m.del&&loc&&loc.ts===m.ts&&localStorage.getItem("eps_pdfup3")!==String(m.ts))
-    t.edtpdf=Object.assign({},m,{data:await b64FromBlob(loc.blob)});
+    {t.edtpdf=Object.assign({},m,{data:await b64FromBlob(loc.blob)});pdfSent=true;}
   return t;
 }
 async function pdfIn(d){ // réponse du script : récupère le PDF d'un autre appareil, sans le garder dans D
@@ -656,6 +656,13 @@ async function pdfIn(d){ // réponse du script : récupère le PDF d'un autre ap
       pdfInfo="PDF récupéré depuis le Drive.";if(pdfVisible())renderPdf();
     }else pdfInfo="PDF synchronisé avec le Drive.";
     localStorage.setItem("eps_pdfup3",String(rp.ts)); // le Drive possède ce PDF
+  }else if(pdfSent&&!rp.del&&loc&&rp.ts===loc.ts){
+    // le Drive garde une ancienne fiche du PDF sans contenu, de même date : le script refuse le contenu envoyé -> on redate le PDF pour qu'il soit accepté
+    const ts2=Math.max(now(),rp.ts+1);
+    await idbOp("readwrite",s=>s.put({name:loc.name,blob:loc.blob,ts:ts2},"edt"));
+    d.texts.edtpdf=D.texts.edtpdf={name:loc.name,ts:ts2};
+    localStorage.setItem(LS,JSON.stringify(D));scheduleSync();
+    pdfInfo="Envoi du PDF vers le Drive…";
   }else if(rp.has){d.texts.edtpdf={name:rp.name,ts:rp.ts};localStorage.setItem("eps_pdfup3",String(rp.ts));pdfInfo="PDF à jour.";
   }else if(!rp.del&&(!loc||loc.ts<rp.ts))pdfInfo="Le PDF n'est pas encore sur le Drive : il sera récupéré dès que l'autre appareil se sera synchronisé.";
 }
