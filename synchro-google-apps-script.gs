@@ -11,6 +11,7 @@
  * Chaque appareil envoie ses données ; le script les fusionne avec celles du Drive :
  * pour chaque élément, la version la plus récente (champ ts) l'emporte. Rien n'est supprimé
  * ni remplacé par une version vide. La clé est vérifiée à chaque appel.
+ * Version « allégée » : la réponse n’inclut pas le PDF de l’emploi du temps si l’appareil l’a déjà.
  */
 const CLE = "CHANGEZ-MOI";
 const NOM_FICHIER = "eps-fonctionnement-sync.json";
@@ -52,7 +53,14 @@ function doPost(e) {
     fusionMap_(cur.cells, d.cells);
     fusionMap_(cur.texts, d.texts);
     fichier_().setContent(JSON.stringify(cur));
-    return reponse_({ ok: true, d: cur });
+    // Réponse allégée : si l'appareil possède déjà le PDF (même date), on ne le renvoie pas
+    let sortie = cur;
+    const m = cur.texts.edtpdf;
+    if (req.pdf && m && m.data && (m.ts || 0) <= req.pdf) {
+      sortie = { v: cur.v, items: cur.items, cells: cur.cells,
+                 texts: Object.assign({}, cur.texts, { edtpdf: { name: m.name, ts: m.ts, has: true } }) };
+    }
+    return reponse_({ ok: true, d: sortie });
   } catch (err) {
     return reponse_({ ok: false, err: String(err) });
   } finally {

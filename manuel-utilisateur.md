@@ -43,6 +43,8 @@ Le point coloré en haut à droite indique l'état : bleu = synchronisé, orange
 Test : ouvrir `adresse/exec?k=VOTRE_CLE` dans un navigateur : une réponse `{"ok":true,…}` s'affiche.
 
 **Le PDF de l’emploi du temps est aussi synchronisé automatiquement** : importé sur un appareil, il est envoyé une fois puis récupéré par les autres (il est rangé dans le même fichier du Drive, aucune configuration en plus).
+Facultatif : recollez le nouveau `synchro-google-apps-script.gs` (puis *Déployer → Gérer les déploiements → Modifier → Nouvelle version*) pour que le script ne renvoie plus le PDF à chaque synchro (réponse beaucoup plus légère). Sans cette mise à jour, tout fonctionne quand même.
+La version de l’application s’affiche dans ⚙ Réglages (utile pour vérifier qu’un appareil est à jour).
 
 **Fonctionnement** : au démarrage, au retour en ligne, 3 s après une modification, et via le bouton d'état. Les données sont fusionnées élément par élément (le plus récent gagne), rien n'est écrasé. Sans réseau, l'application continue de fonctionner et se synchronise plus tard.
 **Sécurité** : l'adresse et la clé jouent le rôle de mot de passe, ne les communiquez qu'à vos collègues de confiance. Après une modification du script, refaire *Déployer → Gérer les déploiements → Modifier → Nouvelle version*.

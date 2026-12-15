@@ -199,6 +199,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
+const APP_VERSION="v17"; // à garder identique à VERSION de sw.js (eps-vNN)
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 const now=()=>Date.now();
@@ -597,7 +598,7 @@ $("yEmpty").onclick=()=>{
 /* ---------- Réglages / export / import ---------- */
 function openSettings(){
   $("sUrl").value=S.url;$("sKey").value=S.key;
-  $("syncInfo").textContent="Synchro facultative via Google Apps Script (voir le manuel). Dernière synchro : "+(lastSync?new Date(lastSync).toLocaleString("fr-FR"):"jamais")+".";
+  $("syncInfo").textContent="Version de l'application : "+APP_VERSION+". Synchro facultative via Google Apps Script (voir le manuel). Dernière synchro : "+(lastSync?new Date(lastSync).toLocaleString("fr-FR"):"jamais")+".";
   $("mSet").classList.add("on");
 }
 $("setBtn").onclick=openSettings;
@@ -633,12 +634,13 @@ function idleStatus(){
    Le contenu n'est jamais gardé dans D : il est rangé dans IndexedDB. */
 const b64FromBlob=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
 const blobFromB64=(s,t)=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:t});};
-let pdfInfo="";
+let pdfInfo="",pdfHave=0;
 const pdfLocal=async()=>{try{return await idbOp("readonly",s=>s.get("edt"));}catch(e){return null;}};
 const pdfVisible=()=>$("v-pdf").style.display!=="none";
 async function pdfOut(){ // données à envoyer (avec le PDF s'il n'est pas encore sur le Drive)
   const loc=await pdfLocal();
   if(!D.texts.edtpdf&&loc){D.texts.edtpdf={name:loc.name,ts:loc.ts};localStorage.setItem(LS,JSON.stringify(D));} // PDF importé avant la synchro
+  pdfHave=loc?loc.ts:0;
   const m=D.texts.edtpdf,t=Object.assign({},D.texts);
   if(m&&!m.del&&loc&&loc.ts===m.ts&&localStorage.getItem("eps_pdfup3")!==String(m.ts))
     t.edtpdf=Object.assign({},m,{data:await b64FromBlob(loc.blob)});
@@ -654,6 +656,7 @@ async function pdfIn(d){ // réponse du script : récupère le PDF d'un autre ap
       pdfInfo="PDF récupéré depuis le Drive.";if(pdfVisible())renderPdf();
     }else pdfInfo="PDF synchronisé avec le Drive.";
     localStorage.setItem("eps_pdfup3",String(rp.ts)); // le Drive possède ce PDF
+  }else if(rp.has){d.texts.edtpdf={name:rp.name,ts:rp.ts};localStorage.setItem("eps_pdfup3",String(rp.ts));pdfInfo="PDF à jour.";
   }else if(!rp.del&&(!loc||loc.ts<rp.ts))pdfInfo="Le PDF n'est pas encore sur le Drive : il sera récupéré dès que l'autre appareil se sera synchronisé.";
 }
 async function pdfRemoved(){ // PDF retiré sur un autre appareil
@@ -667,7 +670,8 @@ async function sync(manual){
   if(syncing)return;syncing=true;setStatus("busy","Synchro…");
   try{
     // Un seul échange : on envoie nos données, le script les fusionne avec celles de Google Drive (élément le plus récent gagnant) et renvoie le résultat
-    const body=JSON.stringify({k:S.key,d:{v:1,items:D.items,cells:D.cells,texts:await pdfOut()}});
+    const texts=await pdfOut();
+    const body=JSON.stringify({k:S.key,pdf:pdfHave,d:{v:1,items:D.items,cells:D.cells,texts}});
     const r=await fetch(S.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,cache:"no-store",redirect:"follow"});
     if(!r.ok)throw new Error("Serveur : erreur "+r.status);
     let j;try{j=await r.json();}catch(e){throw new Error("Réponse illisible : vérifiez l'adresse du script");}
