@@ -81,7 +81,8 @@ table.plan td.info{background:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 6px;font-size:.72rem}
 .legend span{padding:1px 8px;border-radius:8px}
 .pdfbox{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
-.pdfbox iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:var(--r);background:#fff;min-height:300px}
+#pdfView{flex:1;min-height:0;overflow:auto;background:#475569;border-radius:var(--r);display:flex;padding:6px}
+#pdfCanvas{display:block;margin:auto;background:#fff;max-width:none}
 .modalbg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
 .modalbg.on{display:flex}
 .modal{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto}
@@ -150,7 +151,7 @@ table.plan td.info{background:#fff}
         <button class="btn dng" id="pdfDel">Retirer</button></div>
       <input type="file" id="pdfFile" accept="application/pdf" hidden>
       <div class="help" id="pdfHelp">Le PDF est stocké sur cet appareil (non synchronisé).</div>
-      <iframe id="pdfFrame" title="Emploi du temps"></iframe>
+      <div id="pdfView"><canvas id="pdfCanvas"></canvas></div>
     </div>
   </section>
 </main>
@@ -447,18 +448,39 @@ function showSub(s){
 $("s-inst").onclick=()=>showSub("inst");$("s-pdf").onclick=()=>showSub("pdf");
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("eps-db",1);r.onupgradeneeded=()=>r.result.createObjectStore("files");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function idbOp(mode,fn){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction("files",mode);const rq=fn(tx.objectStore("files"));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error);});}
-let pdfUrl=null;
-const isAndroid=/Android/i.test(navigator.userAgent);
+let pdfUrl=null,pdfDoc=null,pdfZoom=false,pdfQ=Promise.resolve();
+/* Le PDF est dessiné par pdf.js dans la zone disponible (page entière visible, sans barre d'outils) ; toucher la page = agrandir / réduire */
+async function drawPdf(){
+  if(!pdfDoc)return;
+  const box=$("pdfView");if(!box.clientWidth)return;
+  const page=await pdfDoc.getPage(1),vp=page.getViewport({scale:1});
+  const cw=box.clientWidth-12,ch=box.clientHeight-12;
+  const css=pdfZoom?cw/vp.width*2.2:Math.min(cw/vp.width,ch/vp.height);
+  const dpr=Math.min(window.devicePixelRatio||1,3),cv=$("pdfCanvas"),v=page.getViewport({scale:css*dpr});
+  cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);
+  cv.style.width=Math.floor(v.width/dpr)+"px";cv.style.height=Math.floor(v.height/dpr)+"px";
+  cv.style.cursor=pdfZoom?"zoom-out":"zoom-in";
+  await page.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;
+}
+const queueDraw=()=>{pdfQ=pdfQ.then(drawPdf).catch(()=>{});return pdfQ;};
 async function renderPdf(){
   let f=null;try{f=await idbOp("readonly",s=>s.get("edt"));}catch(e){}
   if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null;}
-  const fr=$("pdfFrame");
-  if(f&&f.blob){pdfUrl=URL.createObjectURL(f.blob);$("pdfName").textContent=f.name;
-    if(isAndroid){fr.style.display="none";$("pdfHelp").textContent="Appuyez sur « Ouvrir » pour afficher le PDF (stocké sur cet appareil, non synchronisé).";}
-    else{fr.style.display="";fr.src=pdfUrl;}
-  }else{$("pdfName").textContent="Aucun fichier";fr.removeAttribute("src");fr.style.display="none";$("pdfHelp").textContent="Importez le PDF de l'emploi du temps actuel. Il est stocké sur cet appareil (non synchronisé).";}
+  pdfDoc=null;pdfZoom=false;
+  if(f&&f.blob){
+    pdfUrl=URL.createObjectURL(f.blob);$("pdfName").textContent=f.name;
+    $("pdfHelp").textContent="Touchez le document pour l'agrandir ou le réduire. Il est stocké sur cet appareil (non synchronisé).";
+    $("pdfView").style.display="";
+    try{const lib=await loadPdfJs();pdfDoc=await lib.getDocument({data:new Uint8Array(await f.blob.arrayBuffer())}).promise;await queueDraw();}
+    catch(e){$("pdfView").style.display="none";$("pdfHelp").textContent="Aperçu impossible ("+(e.message||e)+"). Utilisez « Ouvrir ».";}
+  }else{
+    $("pdfName").textContent="Aucun fichier";$("pdfView").style.display="none";
+    $("pdfHelp").textContent="Importez le PDF de l'emploi du temps actuel. Il est stocké sur cet appareil (non synchronisé).";
+  }
   $("pdfOpen").style.display=$("pdfDel").style.display=$("pdfUse").style.display=pdfUrl?"":"none";
 }
+$("pdfCanvas").onclick=()=>{pdfZoom=!pdfZoom;$("pdfView").scrollTo(0,0);queueDraw();};
+addEventListener("resize",()=>{if($("v-pdf").style.display!=="none")queueDraw();});
 $("pdfImp").onclick=()=>$("pdfFile").click();
 /* Lit le PDF et remplace le tableau d'utilisation des installations (après confirmation) */
 async function applyPdf(blob,name){
