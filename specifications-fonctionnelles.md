@@ -1,0 +1,32 @@
+# EPS Fonctionnement — Spécifications fonctionnelles
+
+## Périmètre
+PWA « EPS - Fonctionnement et matériel » : inventaire du matériel et utilisation des installations sportives. Évolutive.
+
+## Réserve matériel
+- Rappel affiché en permanence, modifiable (texte libre multi-lignes), horodaté et synchronisé. Valeur initiale : sports collectifs (Basket, VB, HB) 13 ballons ; vortex 26.
+- 14 sous-onglets : Athlétisme, Basket, Badminton, CO, Futsal, Handball, Natation, Accessoires, Multimédia, Ultimate, Sport partagé, Taekwondo, Tennis de table, Volley.
+- Une ligne = un libellé texte + une quantité entière ≥ 0. Total de quantité affiché sur chaque sous-onglet.
+- Disposition en grille multi-colonnes pour limiter le défilement.
+
+## Emploi du temps
+- Grille identique à l’emploi du temps du 09-09-2026 : 5 créneaux, 5 jours, 4 professeurs, Q1/Q2.
+- Périodes (5e-4e-3e) : P1 01/09–16/10, P2 02/11–18/12, P3 04/01–12/02, P4 01/03–09/04, P5 26/04–25/06. Trimestres (6e) : T1 01/09–04/12, T2 07/12–26/03, T3 30/03–02/07.
+- Cycles 1 à 3 : mêmes dates que les trimestres. Pour les 5e-4e-3e, affichage de toutes les périodes ayant des semaines dans le cycle (C1 : P1, P2 ; C2 : P2, P3, P4 ; C3 : P4, P5).
+- Dates des périodes, trimestres et libellé de l’année : réglables (Réglages → Année scolaire), synchronisées.
+- Import PDF : lecture locale du texte positionné du PDF (pdf.js intégré, hors connexion) ; colonnes Q1/Q2, créneaux horaires et noms de professeurs reconnus automatiquement ; 1re ligne d’une case = classe, lignes suivantes = activités (période 1 à 5, ou trimestre 1 à 3 pour les 6e) ; autres cases (AS, SS…) conservées comme libellés. Le nouveau tableau remplace l’ancien (les corrections manuelles de l’ancien sont abandonnées) ; cases douteuses signalées.
+- L’installation est déduite de l’activité : Bad, VB, Ult, HB → Gymnase ; Acro, TT → Salle EPS ; Lutte → Salle EPS, sauf « Lutte TV » → Salle TV ; Danse → uniquement selon la mention (« gym » → Gymnase, « EPS » → Salle EPS, « poly » → Salle polyvalente), sinon « Salle ? » ; Biathlon, Ep co → Plateau (« gym » → Gymnase) ; Haies, Relais → Couloir ; Nat → Piscine ; Rugby ou « dh » → Extérieur.
+- Cases modifiables (classe + activités), synchronisées ; retour possible à la valeur d’origine.
+- Export PDF via impression pleine page A4 paysage (hauteur et largeur exploitées).
+- Import d'un PDF d'emploi du temps, stocké localement (IndexedDB), non synchronisé.
+
+## Charte graphique
+- Aucune teinte verte (ni turquoise) : interface et icône en bleu.
+
+## Données et synchronisation
+- Local d'abord (localStorage). Chaque élément (ligne de matériel, case, période) porte un horodatage `ts` ; les suppressions sont des marqueurs (`del`).
+- Fusion sans perte : par élément, la version la plus récente l'emporte.
+- Fichier `data/eps-sync.json` lu/écrit via l'API GitHub Contents (jeton local fine-grained). Conflit SHA (409/422) : relecture, fusion, nouvelle tentative (3 fois).
+- Garde-fou : une réponse serveur vide ou illisible alors que l'appareil a des données ne remplace jamais les données locales ; statut « erreur » et nouvelle tentative après 60 s. Une réponse 404 (fichier absent) est traitée comme première synchro.
+- Déclencheurs : démarrage, événement `online`, retour au premier plan, 3 s après modification, bouton manuel. Aucun blocage hors ligne.
+- Sauvegarde : export / import JSON (import fusionné).
