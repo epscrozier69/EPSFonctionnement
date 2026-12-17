@@ -77,6 +77,7 @@ table.plan td b,table.plan td span,table.plan td em{display:block}
 table.plan td span{margin:3px 0;font-size:.8rem}
 table.plan td em{font-style:normal;font-weight:700;font-size:.66rem}
 table.plan td.free{background:#e2e8f0}
+table.plan tr.demi{height:58px}
 table.plan td[data-chk]{outline:2px dashed #dc2626;outline-offset:-2px}
 .modal input[type=date]{flex:1;min-width:0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
 .yn{width:92px;font-size:.85rem;align-self:center}
@@ -210,7 +211,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
-const APP_BUILD="17/12/2026-2"; // date de mise en ligne + numéro de la mise à jour du jour ; à changer à chaque push, avec VERSION dans sw.js
+const APP_BUILD="17/12/2026-3"; // date de mise en ligne + numéro de la mise à jour du jour ; à changer à chaque push, avec VERSION dans sw.js
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 $("appVer").textContent="Version "+APP_BUILD;
@@ -453,8 +454,8 @@ function initSelects(){
 /* Cycle choisi (0 à 2) ou null ; périodes (5e-4e-3e) qui ont des semaines dans ce cycle */
 const cycle=()=>$("selCyc").value===""?null:+$("selCyc").value;
 const periodsOf=c=>YEAR().per.map((p,i)=>i).filter(i=>YEAR().per[i][0]<=YEAR().tri[c][1]&&YEAR().per[i][1]>=YEAR().tri[c][0]);
-function cellHtml(k,span,ds){
-  const c=getCell(k);let attr=' data-k="'+k+'"'+(span>1?' colspan="'+span+'"':"")+(ds?' data-ds':"");
+function cellHtml(k,span,ds,haute){
+  const c=getCell(k);let attr=' data-k="'+k+'"'+(span>1?' colspan="'+span+'"':"")+(ds?' data-ds':"")+(haute?' rowspan="2"':"");
   if(!c)return '<td class="free"'+attr+"></td>";
   if((EDT().warns||[]).includes(k)&&!D.cells[k])attr+=" data-chk"; // lecture du PDF à vérifier
   if(!(c.acts||[]).some(x=>x)){ // libellé seul (AS, SS…) : lieu de la période affichée, à défaut le premier renseigné
@@ -474,14 +475,20 @@ function renderPlan(){
   h+='<tr><th rowspan="3">Heure</th>'+days.map(d=>'<th class="day" data-ds colspan="'+EDT().profs.length*2+'">'+DAYS[d]+"</th>").join("")+"</tr><tr>";
   days.forEach(()=>EDT().profs.forEach((p,t)=>h+='<th class="prof"'+(t===0?" data-ds":"")+' colspan="2">'+p+"</th>"));
   h+="</tr><tr>"+days.map(()=>EDT().profs.map((p,t)=>'<th class="q"'+(t===0?" data-ds":"")+'>Q1</th><th class="q">Q2</th>').join("")).join("")+"</tr>";
+  const mins=t=>{const [h,m]=t.split("h");return +h*60+(+m||0);};
   EDT().slots.forEach((s,si)=>{
-    h+='<tr><th class="time">'+s[0]+"<br><br>"+s[1]+"</th>";
+    /* une case 6e finissant au moins 30 min avant la fin du créneau (14h-15h) n'en occupe que la 1re moitié : la ligne est découpée en deux */
+    const courte=k=>{const c=getCell(k),m=c&&/^6è \S+?-(\d{1,2}h\d*)/.exec(c.cls);return !!m&&mins(m[1])<=mins(s[1])-30;};
+    const pos=[];
     days.forEach(d=>EDT().profs.forEach((p,t)=>{
       const k=d+"|"+t+"|"+si+"|";
-      if(getCell(k+1)||getCell(k+2))h+=cellHtml(k+1,1,t===0)+cellHtml(k+2,1);
-      else h+=cellHtml(k+0,2,t===0);
+      if(getCell(k+1)||getCell(k+2))pos.push([k+1,1,t===0],[k+2,1,false]);
+      else pos.push([k+0,2,t===0]);
     }));
-    h+="</tr>";
+    const split=pos.some(x=>courte(x[0]));
+    h+="<tr"+(split?' class="demi"':"")+'><th class="time"'+(split?' rowspan="2"':"")+">"+s[0]+"<br><br>"+s[1]+"</th>"
+      +pos.map(([k,span,ds])=>cellHtml(k,span,ds,split&&!courte(k))).join("")+"</tr>";
+    if(split)h+='<tr class="demi">'+pos.filter(x=>courte(x[0])).map(([k,span,ds])=>'<td class="free" colspan="'+span+'"'+(ds?" data-ds":"")+"></td>").join("")+"</tr>";
   });
   const tb=$("plan");tb.innerHTML=h;tb.classList.toggle("week",days.length>1);
   tb.querySelectorAll("td[data-k]").forEach(td=>td.onclick=()=>openCell(td.dataset.k));

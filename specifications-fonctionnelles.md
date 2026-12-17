@@ -18,6 +18,7 @@ PWA « EPS - Fonctionnement et matériel » : inventaire du matériel et utilisa
 - Périodes (5e-4e-3e) : P1 01/09–16/10, P2 02/11–18/12, P3 04/01–12/02, P4 01/03–09/04, P5 26/04–25/06. Trimestres (6e) : T1 01/09–04/12, T2 07/12–26/03, T3 30/03–02/07.
 - Une saisie dans une case est toujours datée après la version qu’elle remplace : elle n’est pas annulée par la synchronisation, même si l’horloge d’un autre appareil avance.
 - Créneaux « Nat. … · Rugby 14h-15h » (lundi et vendredi), même si leur libellé a été retouché (niveau de natation, ou « rugby » avec un horaire) : traités comme des cases 6e (« 6è 14h-15h ») suivant le trimestre — natation (Piscine) aux trimestres 1 et 2, rugby (Stade P. Duboeuf) au trimestre 3. L’horaire réel est affiché dans la case. Vaut aussi après import du PDF.
+- Un créneau 6e qui finit au moins 30 min avant la fin de la ligne (14h-15h dans la ligne 13h55-15h50) n’occupe que la moitié haute de la ligne ; les autres cases de la ligne gardent toute la hauteur.
 - Lieu « Stade P. Duboeuf » : attribué automatiquement au rugby (6e), modifiable dans la liste **Lieu** de la case.
 - Cycles 1 à 3 : mêmes dates que les trimestres. Pour les 5e-4e-3e, affichage de toutes les périodes ayant des semaines dans le cycle (C1 : P1, P2 ; C2 : P2, P3, P4 ; C3 : P4, P5).
 - Dates des périodes, trimestres et libellé de l’année : réglables (Réglages → Année scolaire), synchronisées.
