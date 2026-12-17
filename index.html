@@ -209,7 +209,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
-const APP_VERSION="v27"; // à garder identique à VERSION de sw.js (eps-vNN)
+const APP_VERSION="v28"; // à garder identique à VERSION de sw.js (eps-vNN)
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 const now=()=>Date.now();
@@ -510,7 +510,8 @@ function openCell(k){
   $("cellReset").style.display=EDT().cells[k]?"":"none";
   $("mCell").classList.add("on");
 }
-function setCell(v){D.cells[cellKey]=Object.assign(v,{b:EDT().ts});save();renderPlan();closeModals();}
+function setCell(v){const old=D.cells[cellKey];v.ts=Math.max(now(),((old&&old.ts)||0)+1); // la saisie l'emporte sur la version remplacée, même si elle a été datée par une horloge en avance
+  D.cells[cellKey]=Object.assign(v,{b:EDT().ts});save();renderPlan();closeModals();}
 $("cellCls").onchange=()=>{const d=actData();drawActInputs(d.acts,d.lieux);};
 $("cellOk").onclick=()=>{const cls=$("cellCls").value.trim();setCell(cls?Object.assign({cls,ts:now()},actData()):{del:true,ts:now()});};
 $("cellClr").onclick=()=>setCell({del:true,ts:now()});

@@ -16,6 +16,7 @@ PWA « EPS - Fonctionnement et matériel » : inventaire du matériel et utilisa
 - Case à libellé seul (AS, SS…) : le lieu choisi est affiché sous le libellé, avec sa couleur (lieu de la période sélectionnée, à défaut le premier renseigné). Sans lieu choisi, la case reste blanche.
 - Grille identique à l’emploi du temps du 09-09-2026 : 5 créneaux, 5 jours, 4 professeurs, Q1/Q2.
 - Périodes (5e-4e-3e) : P1 01/09–16/10, P2 02/11–18/12, P3 04/01–12/02, P4 01/03–09/04, P5 26/04–25/06. Trimestres (6e) : T1 01/09–04/12, T2 07/12–26/03, T3 30/03–02/07.
+- Une saisie dans une case est toujours datée après la version qu’elle remplace : elle n’est pas annulée par la synchronisation, même si l’horloge d’un autre appareil avance.
 - Lieu « Stade P. Duboeuf » : attribué automatiquement au rugby (6e), modifiable dans la liste **Lieu** de la case.
 - Cycles 1 à 3 : mêmes dates que les trimestres. Pour les 5e-4e-3e, affichage de toutes les périodes ayant des semaines dans le cycle (C1 : P1, P2 ; C2 : P2, P3, P4 ; C3 : P4, P5).
 - Dates des périodes, trimestres et libellé de l’année : réglables (Réglages → Année scolaire), synchronisées.
