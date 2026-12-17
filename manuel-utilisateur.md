@@ -8,6 +8,9 @@
 
 Pour partager avec des collègues : leur envoyer l'adresse GitHub Pages, ils l'installent de la même façon.
 
+## Version
+Sous le titre, l’application affiche la date de la dernière mise à jour publiée sur GitHub, suivie de son numéro dans la journée (ex. « 17/12/2026-1 », puis « -2 » pour une 2e mise à jour le même jour). Elle permet de vérifier que chaque appareil a bien la dernière version.
+
 ## Réserve matériel
 - Un bandeau **RAPPEL** affiche au départ : 13 ballons pour les sports collectifs (Basket, VB, HB), 26 pour le vortex. **✎ Modifier** permet de changer le texte (une information par ligne).
 - Choisir le sous-onglet (Athlétisme, Basket, … Volley). Le nombre à côté du nom est le total du matériel.
