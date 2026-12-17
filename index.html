@@ -210,7 +210,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
-const APP_BUILD="17/12/2026-1"; // date de mise en ligne + numéro de la mise à jour du jour ; à changer à chaque push, avec VERSION dans sw.js
+const APP_BUILD="17/12/2026-2"; // date de mise en ligne + numéro de la mise à jour du jour ; à changer à chaque push, avec VERSION dans sw.js
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 $("appVer").textContent="Version "+APP_BUILD;
@@ -419,10 +419,14 @@ const is6=cls=>/^\s*6/.test(cls);
    Une modification manuelle (D.cells) n'est valable que pour le tableau pour lequel elle a été faite (champ b). */
 const EDT=()=>D.texts.edt||{name:"EPS 2026-2027",profs:DEF_PROFS,slots:DEF_SLOTS,cells:DEF_BASE,ts:0};
 const YEAR=()=>D.texts.annee||{label:"2026-2027",per:DEF_PER,tri:DEF_TRI,ts:0};
-/* « Nat. Moyen · Rugby 14h-15h » (libellé seul du PDF) = créneau 6e : natation aux trimestres 1 et 2, rugby au 3e, horaire réel affiché */
+/* Créneau de natation / rugby de 14h à 15h = créneau 6e, par trimestre, horaire affiché.
+   Reconnu même si le libellé a été retouché (« Nat. Fort », « Rugby 14h à 15h »…) ; les activités déjà saisies sont conservées. */
 function par6(c){
-  const m=c&&!(c.acts||[]).some(x=>x)&&/^\s*(nat\.?\s*[a-z]+)\W*rugby\s+(\d{1,2}h\d*\s*[-–]\s*\d{1,2}h\d*)\s*$/i.exec(c.cls);
-  return m?Object.assign({},c,{cls:"6è "+m[2],acts:[m[1],m[1],"Rugby"],lieux:undefined}):c;
+  if(!c||is6(c.cls))return c;
+  const s=String(c.cls),nat=/\bnat\.?\s*(moyen|fort|nn)/i.exec(s),h=/(\d{1,2}h\d*)\s*(?:-|–|à)\s*(\d{1,2}h\d*)/i.exec(s);
+  if(!nat&&!(/rugby/i.test(s)&&h))return c;
+  const n=nat?nat[0]:"Natation",saisi=(c.acts||[]).some(x=>x);
+  return Object.assign({},c,{cls:"6è "+(h?h[1]+"-"+h[2]:"14h-15h"),acts:saisi?c.acts.slice(0,3):[n,n,"Rugby"],lieux:saisi&&c.lieux?c.lieux.slice(0,3):undefined});
 }
 function getCell(k){const o=D.cells[k];if(o&&(o.b||0)===EDT().ts)return o.del?null:par6(o);return par6(EDT().cells[k]||null);}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
