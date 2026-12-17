@@ -211,7 +211,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
-const APP_BUILD="17/12/2026-3"; // date de mise en ligne + numéro de la mise à jour du jour ; à changer à chaque push, avec VERSION dans sw.js
+const APP_BUILD="17/12/2026-4"; // date de mise en ligne + numéro de la mise à jour du jour ; à changer à chaque push, avec VERSION dans sw.js
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 $("appVer").textContent="Version "+APP_BUILD;
@@ -477,8 +477,8 @@ function renderPlan(){
   h+="</tr><tr>"+days.map(()=>EDT().profs.map((p,t)=>'<th class="q"'+(t===0?" data-ds":"")+'>Q1</th><th class="q">Q2</th>').join("")).join("")+"</tr>";
   const mins=t=>{const [h,m]=t.split("h");return +h*60+(+m||0);};
   EDT().slots.forEach((s,si)=>{
-    /* une case 6e finissant au moins 30 min avant la fin du créneau (14h-15h) n'en occupe que la 1re moitié : la ligne est découpée en deux */
-    const courte=k=>{const c=getCell(k),m=c&&/^6è \S+?-(\d{1,2}h\d*)/.exec(c.cls);return !!m&&mins(m[1])<=mins(s[1])-30;};
+    /* une case dont le libellé porte un horaire (« 14h-15h », « 14h 15h », « 14h à 15h ») finissant au moins 30 min avant la fin du créneau (14h-15h) n'en occupe que la 1re moitié : la ligne est découpée en deux */
+    const courte=k=>{const c=getCell(k),m=c&&/\d{1,2}h\d*\s*(?:-|–|à|\/|\s)\s*(\d{1,2}h\d*)/i.exec(c.cls);return !!m&&mins(m[1].toLowerCase())<=mins(s[1])-30&&mins(m[1].toLowerCase())>mins(s[0]);};
     const pos=[];
     days.forEach(d=>EDT().profs.forEach((p,t)=>{
       const k=d+"|"+t+"|"+si+"|";
