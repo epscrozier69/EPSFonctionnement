@@ -209,7 +209,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
-const APP_VERSION="v25"; // à garder identique à VERSION de sw.js (eps-vNN)
+const APP_VERSION="v26"; // à garder identique à VERSION de sw.js (eps-vNN)
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 const now=()=>Date.now();
@@ -410,6 +410,7 @@ function lieu(act,cls){
   if(/\bbad|\bvb\b|volley|\bult|\bhb\b|hand/.test(a))return "gym";
   return "";
 }
+const lieuNom=(l,span)=>span<2&&{gym:"Gym",poly:"Polyv."}[l]||LIEUX[l]; // nom abrégé dans les demi-cases Q1/Q2
 const is6=cls=>/^\s*6/.test(cls);
 /* Emploi du temps de référence : celui importé depuis le PDF (D.texts.edt), sinon celui de 2026-2027.
    Une modification manuelle (D.cells) n'est valable que pour le tableau pour lequel elle a été faite (champ b). */
@@ -444,13 +445,16 @@ function cellHtml(k,span,ds){
   const c=getCell(k);let attr=' data-k="'+k+'"'+(span>1?' colspan="'+span+'"':"")+(ds?' data-ds':"");
   if(!c)return '<td class="free"'+attr+"></td>";
   if((EDT().warns||[]).includes(k)&&!D.cells[k])attr+=" data-chk"; // lecture du PDF à vérifier
-  if(!(c.acts||[]).some(x=>x))return '<td class="info"'+attr+"><b>"+esc(c.cls)+"</b></td>";
+  if(!(c.acts||[]).some(x=>x)){ // libellé seul (AS, SS…) : lieu de la période affichée, à défaut le premier renseigné
+    const lx=c.lieux||[],l=lx[cycle()===null?+$("selPer").value:periodsOf(cycle())[0]]||lx.find(x=>x)||"";
+    return '<td class="'+(l?"l-"+l:"info")+'"'+attr+"><b>"+esc(c.cls)+"</b>"+(l?"<em>"+lieuNom(l,span)+"</em>":"")+"</td>";
+  }
   const cy=cycle();
   if(cy!==null&&!is6(c.cls))return '<td class="multi"'+attr+"><b>"+esc(c.cls)+"</b>"+periodsOf(cy).map(i=>{
     const a=c.acts[i]||"",l=actLieu(c,i,a);
     return '<i class="l-'+(l||"none")+'" title="'+(LIEUX[l]||"")+'">P'+(i+1)+" "+esc(stripLieu(a))+"</i>";}).join("")+"</td>";
   const ai=is6(c.cls)?(cy??+$("selTri").value):+$("selPer").value,act=c.acts[ai]||"",l=actLieu(c,ai,act);
-  return '<td class="l-'+(l||"none")+'"'+attr+"><b>"+esc(c.cls)+"</b><span>"+esc(stripLieu(act))+"</span>"+(l?"<em>"+(span<2&&{gym:"Gym",poly:"Polyv."}[l]||LIEUX[l])+"</em>":"")+"</td>";
+  return '<td class="l-'+(l||"none")+'"'+attr+"><b>"+esc(c.cls)+"</b><span>"+esc(stripLieu(act))+"</span>"+(l?"<em>"+lieuNom(l,span)+"</em>":"")+"</td>";
 }
 function renderPlan(){
   const sel=$("selDay").value,days=sel==="all"?[0,1,2,3,4]:[+sel],n=days.length*EDT().profs.length;
