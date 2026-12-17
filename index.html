@@ -81,7 +81,7 @@ table.plan td[data-chk]{outline:2px dashed #dc2626;outline-offset:-2px}
 .yn{width:92px;font-size:.85rem;align-self:center}
 table.plan td i{display:block;font-style:normal;border-radius:4px;margin:2px 0;padding:1px}
 table.plan td.info{background:#fff}
-.l-gym{background:#fde68a}.l-eps{background:#bfdbfe}.l-plat{background:#fbcfe8}.l-cou{background:#fca5a5}.l-poly{background:#d8b4fe}.l-tv{background:#fdba74}.l-pisc{background:#1e40af;color:#fff}.l-ext{background:#d6c3b0}.l-none{background:#fff}.l-aprec{background:#fff;color:#b91c1c}
+.l-gym{background:#fde68a}.l-eps{background:#bfdbfe}.l-plat{background:#fbcfe8}.l-cou{background:#fca5a5}.l-poly{background:#d8b4fe}.l-tv{background:#fdba74}.l-pisc{background:#1e40af;color:#fff}.l-ext{background:#d6c3b0}.l-stade{background:#86efac}.l-none{background:#fff}.l-aprec{background:#fff;color:#b91c1c}
 .sels{flex-wrap:wrap}
 .sels select{font:inherit;font-weight:600;font-size:.88rem;padding:7px 8px;border:1px solid var(--pri);border-radius:10px;background:#fff;color:var(--txt);flex:1;min-width:150px;max-width:280px}
 .sels .btn{margin-left:auto}
@@ -150,7 +150,7 @@ table.plan td.info{background:#fff}
         <select id="selCyc" aria-label="Cycle" title="Cycle : les 5e-4e-3e affichent toutes les périodes du cycle"></select>
         <select id="selDay" aria-label="Jour"></select>
         <button class="btn sec" id="printBtn">🖨 PDF / Imprimer</button></div>
-      <div class="legend"><span class="l-gym">Gymnase</span><span class="l-eps">Salle EPS</span><span class="l-plat">Plateau</span><span class="l-cou">Couloir</span><span class="l-poly">Polyvalente</span><span class="l-tv">Salle TV</span><span class="l-pisc">Piscine</span><span class="l-ext">Extérieur</span><span class="l-aprec">Salle ? (à préciser)</span></div>
+      <div class="legend"><span class="l-gym">Gymnase</span><span class="l-eps">Salle EPS</span><span class="l-plat">Plateau</span><span class="l-cou">Couloir</span><span class="l-poly">Polyvalente</span><span class="l-tv">Salle TV</span><span class="l-pisc">Piscine</span><span class="l-ext">Extérieur</span><span class="l-stade">Stade P. Duboeuf</span><span class="l-aprec">Salle ? (à préciser)</span></div>
       <div class="scroll"><div id="printTitle"></div><table class="plan" id="plan"></table></div>
     </div>
     <div id="v-pdf" class="pdfbox" style="display:none">
@@ -209,7 +209,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
-const APP_VERSION="v26"; // à garder identique à VERSION de sw.js (eps-vNN)
+const APP_VERSION="v27"; // à garder identique à VERSION de sw.js (eps-vNN)
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 const now=()=>Date.now();
@@ -392,7 +392,7 @@ put("4|1|3|0","6ème3 TKW","Nat. NN,Nat. NN,Rugby");
 put("4|2|3|0","Nat. Fort · Rugby 14h-15h");
 put("4|2|4|0","SS NAT");
 
-const LIEUX={gym:"Gymnase",eps:"Salle EPS",plat:"Plateau",cou:"Couloir",poly:"Polyvalente",tv:"Salle TV",pisc:"Piscine",ext:"Extérieur",aprec:"Salle ?"};
+const LIEUX={gym:"Gymnase",eps:"Salle EPS",plat:"Plateau",cou:"Couloir",poly:"Polyvalente",tv:"Salle TV",pisc:"Piscine",ext:"Extérieur",stade:"Stade P. Duboeuf",aprec:"Salle ?"};
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 function lieu(act,cls){
   const a=norm(act);
@@ -400,7 +400,8 @@ function lieu(act,cls){
   if(/\btv\b/.test(a))return "tv";
   if(/poly/.test(a))return "poly";
   if(/\bgym/.test(a))return "gym";
-  if(/\bdh\b|rugby/.test(a))return "ext";
+  if(/rugby/.test(a))return "stade";
+  if(/\bdh\b/.test(a))return "ext";
   if(/\beps\b/.test(a))return "eps";
   if(/lutte/.test(a))return "eps"; // Salle TV seulement si « TV » est noté
   if(/danse|^da\b/.test(a))return "aprec"; // gym, EPS ou poly : seulement si précisé (traité plus haut)
@@ -410,7 +411,7 @@ function lieu(act,cls){
   if(/\bbad|\bvb\b|volley|\bult|\bhb\b|hand/.test(a))return "gym";
   return "";
 }
-const lieuNom=(l,span)=>span<2&&{gym:"Gym",poly:"Polyv."}[l]||LIEUX[l]; // nom abrégé dans les demi-cases Q1/Q2
+const lieuNom=(l,span)=>span<2&&{gym:"Gym",poly:"Polyv.",stade:"Stade"}[l]||LIEUX[l]; // nom abrégé dans les demi-cases Q1/Q2
 const is6=cls=>/^\s*6/.test(cls);
 /* Emploi du temps de référence : celui importé depuis le PDF (D.texts.edt), sinon celui de 2026-2027.
    Une modification manuelle (D.cells) n'est valable que pour le tableau pour lequel elle a été faite (champ b). */
