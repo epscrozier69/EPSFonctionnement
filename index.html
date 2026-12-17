@@ -209,7 +209,7 @@ table.plan td.info{background:#fff}
 <script>
 "use strict";
 const CATS=["Athlétisme","Basket","Badminton","CO","Futsal","Handball","Natation","Accessoires","Multimédia","Ultimate","Sport partagé","Taekwondo","Tennis de table","Volley"];
-const APP_VERSION="v28"; // à garder identique à VERSION de sw.js (eps-vNN)
+const APP_VERSION="v29"; // à garder identique à VERSION de sw.js (eps-vNN)
 const LS="eps_data_v1", LSS="eps_settings_v1";
 const $=id=>document.getElementById(id);
 const now=()=>Date.now();
@@ -417,7 +417,12 @@ const is6=cls=>/^\s*6/.test(cls);
    Une modification manuelle (D.cells) n'est valable que pour le tableau pour lequel elle a été faite (champ b). */
 const EDT=()=>D.texts.edt||{name:"EPS 2026-2027",profs:DEF_PROFS,slots:DEF_SLOTS,cells:DEF_BASE,ts:0};
 const YEAR=()=>D.texts.annee||{label:"2026-2027",per:DEF_PER,tri:DEF_TRI,ts:0};
-function getCell(k){const o=D.cells[k];if(o&&(o.b||0)===EDT().ts)return o.del?null:o;return EDT().cells[k]||null;}
+/* « Nat. Moyen · Rugby 14h-15h » (libellé seul du PDF) = créneau 6e : natation aux trimestres 1 et 2, rugby au 3e, horaire réel affiché */
+function par6(c){
+  const m=c&&!(c.acts||[]).some(x=>x)&&/^\s*(nat\.?\s*[a-z]+)\W*rugby\s+(\d{1,2}h\d*\s*[-–]\s*\d{1,2}h\d*)\s*$/i.exec(c.cls);
+  return m?Object.assign({},c,{cls:"6è "+m[2],acts:[m[1],m[1],"Rugby"],lieux:undefined}):c;
+}
+function getCell(k){const o=D.cells[k];if(o&&(o.b||0)===EDT().ts)return o.del?null:par6(o);return par6(EDT().cells[k]||null);}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fr=s=>s.slice(8)+"/"+s.slice(5,7);
 /* Menus Période / Trimestre / Cycle (mêmes dates que les trimestres) : recalculés à chaque changement d'année scolaire */
