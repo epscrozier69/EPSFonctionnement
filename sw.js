@@ -1,4 +1,4 @@
-const VERSION = "eps-v33";
+const VERSION = "eps-v34";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "lib/pdf.min.js", "lib/pdf.worker.min.js"];
 
 self.addEventListener("install", e => {
